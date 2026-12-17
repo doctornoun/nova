@@ -172,6 +172,19 @@
         <span class="badge-soon">${L('قريبًا','Coming soon')}</span>
       </div>
       <div class="card" style="margin-top:12px">
+        <h3>${L('قفل التطبيق بكود','App lock')}</h3>
+        <p class="small">${L('كود ٤ أرقام على الجهاز ده بس، بيتطلب كل مرة تفتحي التطبيق. لو نسيته مفيش استرجاع.','A 4-digit code on this device only, asked each time you open the app. If you forget it there is no recovery.')}</p>
+        ${p.pin
+          ? `<div class="row" style="margin-top:8px"><button class="btn" data-act="clearPin">${L('شيل الكود','Remove the code')}</button></div>`
+          : `<form data-act="setPin" style="margin-top:8px"><div class="field"><input name="pin" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]*" placeholder="${L('٤ أرقام','4 digits')}" required></div>
+             <button class="btn" type="submit">${L('حفظ الكود','Save the code')}</button></form>`}
+      </div>
+      ${Nova.state.profiles.length>1? `<div class="card" style="margin-top:12px">
+        <h3>${L('البروفايلات على الجهاز','Profiles on this device')}</h3>
+        <p class="small">${L('كل بروفايل بياناته لوحده على نفس الجهاز.','Each profile keeps its own data on the same device.')}</p>
+        <div style="margin-top:8px">${Nova.state.profiles.map(x=>`<button class="btn sm block" style="margin-bottom:6px" data-act="lockSwitch" data-k="${x.id}">${x.id===p.id? '✓ ':''}${esc(x.name||L('بدون اسم','No name'))}${x.pin? ' 🔒':''}</button>`).join('')}</div>
+      </div>`:''}
+      <div class="card" style="margin-top:12px">
         <h3>${L('بياناتك','Your data')}</h3>
         <div class="btn-row" style="margin-top:8px">
           <button class="btn" data-act="exportData">${L('تصدير نسخة','Export a copy')}</button>

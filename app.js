@@ -336,6 +336,7 @@
   window.go = function(hash){ location.hash = hash; };
   window.render = function(){
     if (!Nova.state.onboarded){ renderOnboarding(); return; }
+    if (window.Lock && Lock.needed()){ renderLock(); return; }
     const raw = (location.hash||'#/home').replace(/^#\/?/,'');
     const [route, param] = raw.split('/');
     const app = document.getElementById('app');
