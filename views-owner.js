@@ -1,0 +1,240 @@
+/* NOVA WELLNESS — plans, report, owner codes, profile, admin */
+(function(){
+  const P = () => Nova.profile();
+
+  /* ---------------- Follow-up plans ---------------- */
+  window.Views.plans = function(){
+    const p = P();
+    const includes = [
+      L('خطة أكل مخصوصة لحالتك (سمنة، نحافة، تكيس، مقاومة أنسولين، غدة)','A meal plan built for your case (weight loss, weight gain, PCOS, insulin resistance, thyroid)'),
+      L('مراجعة الوزن والمحيط كل أسبوع وتعديل الخطة على النتايج','Weekly weight and waist review, with the plan adjusted to results'),
+      L('أسئلة على واتساب طول الشهر','Questions on WhatsApp through the month'),
+      L('متابعة يومية جوه التطبيق: مية، نوم، أكل، حركة','Daily tracking inside the app: water, sleep, food, movement'),
+      L('كود دخول لقسم المتابعة بعد ما تشتركي','An access code to the members area after you subscribe')
+    ];
+    return `${pageHead(L('خطط المتابعة','Follow-up plans'), L('متابعة تغذية شهر كامل مع د. أمنية.','A full month of nutrition follow-up with Dr. Omnia.'))}
+      <div class="card grad">
+        <div class="row between"><div>
+          <div class="small">${L('متابعة شهر','One month')}</div>
+          <div style="font-size:2.1rem;font-weight:800;letter-spacing:-.02em">${num(250)} <span style="font-size:1rem">${L('جنيه','EGP')}</span>
+            <span style="font-size:.9rem;color:var(--silver-dim);text-decoration:line-through;font-weight:600">${num(350)}</span></div>
+          <div class="small">${L('بدل ٣٥٠ جنيه — عرض الشتا','Instead of 350 EGP — winter offer')}</div>
+        </div><span class="pill ok">${L('متاح دلوقتي','Available now')}</span></div>
+        <hr class="sep">
+        <h3>${L('إيه اللي بتشمله؟','What is included?')}</h3>
+        <ul class="prose" style="padding-inline-start:20px">${includes.map(i=>`<li>${esc(i)}</li>`).join('')}</ul>
+      </div>
+      <div class="card" style="margin-top:12px">
+        <h3>${L('إزاي تشتركي؟','How to subscribe')}</h3>
+        <ol class="prose" style="padding-inline-start:20px">
+          <li>${L('اضغطي «احجزي متابعة» — هتفتح رسالة واتساب فيها بياناتك وكودك جاهزة للإرسال.','Tap “Book a follow-up” — a WhatsApp message opens with your details and your code ready to send.')}</li>
+          <li>${L('د. أمنية ترد عليك وتأكد السعر والتفاصيل.','Dr. Omnia replies and confirms the price and details.')}</li>
+          <li>${L('الدفع تحويل فودافون كاش على <b>01008615980</b> — مفيش دفع داخل التطبيق.','Payment is a Vodafone Cash transfer to <b>01008615980</b> — there is no payment inside the app.')}</li>
+          <li>${L('تاخدي كود الدخول لقسم المتابعة، وتكملي من التطبيق.','You receive the members-area access code and continue in the app.')}</li>
+        </ol>
+        <div class="notice info" style="margin-top:10px">${L('التطبيق نفسه مجاني بالكامل ومفيش جواه بوابة دفع. الحجز والتحصيل على واتساب وفودافون كاش.','The app itself is completely free and has no payment gateway inside. Booking and payment happen on WhatsApp and Vodafone Cash.')}</div>
+        <div class="btn-row" style="margin-top:14px">
+          <a class="btn primary block" href="${waLink(bookingMessage())}" target="_blank" rel="noopener">${icon('wa')} ${L('احجزي متابعة على واتساب','Book a follow-up on WhatsApp')}</a>
+        </div>
+        <p class="small" style="margin-top:8px">${L('رقم الحجز: 01060713242','Booking number: 01060713242')}</p>
+      </div>
+      <div class="card" style="margin-top:12px">
+        <h3>${L('كودك','Your code')}</h3>
+        <p class="small">${L('كل واحدة بتدخل من التطبيق بيطلع لها كود. ابعتي الكود في رسالة الواتساب، وبيتسجل عند د. أمنية مع طلبك.','Everyone who opens the app gets a code. Send it in the WhatsApp message and it is recorded with your request.')}</p>
+        <div class="row between" style="margin-top:8px"><code style="font-size:1.2rem;font-weight:800;color:var(--turquoise)">${esc(refCode(p))}</code>
+        <button class="btn sm" data-act="copyCode">${L('نسخ','Copy')}</button></div>
+        <p class="small" style="margin-top:8px">${L('الكود بيوصل لد. أمنية مع الرسالة، وهي اللي بتحدد الخصم وقت الحجز. مفيش خصم بيتطبق أوتوماتيك جوه التطبيق.','The code travels with your message; Dr. Omnia decides the discount at booking. No discount is applied automatically in the app.')}</p>
+      </div>
+      <div class="notice warn" style="margin-top:12px">${L('المتابعة مش علاج طبي ومش بديل عن دكتور. لو عندك حالة تحتاج دواء أو تحاليل، لازم طبيب.','Follow-up is not medical treatment and not a substitute for a doctor. A condition needing medicine or tests needs a physician.')}</div>`;
+  };
+
+  function bookingMessage(){
+    const p = P(); const b = Nova.bmi(); const w = Nova.latestWeight();
+    const lines = [L('مرحبًا د. أمنية، عايزة أحجز متابعة تغذية من تطبيق NOVA WELLNESS.','Hello Dr. Omnia, I would like to book a nutrition follow-up from the NOVA WELLNESS app.')];
+    if (p && p.name) lines.push(L('الاسم: ','Name: ')+p.name);
+    lines.push(L('الكود: ','Code: ')+refCode(p));
+    if (w) lines.push(L('آخر وزن: ','Last weight: ')+num(w.kg)+L(' كجم',' kg'));
+    if (b) lines.push(L('مؤشر كتلة الجسم: ','BMI: ')+num(b));
+    if (p && p.goals && p.goals.length) lines.push(L('هدفي: ','My goal: ')+(p.goals[0]==='lose'?L('خسارة وزن','lose weight'):p.goals[0]==='gain'?L('زيادة وزن','gain weight'):p.goals[0]==='muscle'?L('بناء عضل','build muscle'):L('الحفاظ على الوزن','maintain')));
+    lines.push(L('محتاجة أعرف تفاصيل المتابعة والدفع.','I would like the details of the follow-up and payment.'));
+    return lines.join('\n');
+  }
+
+  /* ---------------- Free report ---------------- */
+  window.Views.report = function(){
+    const p = P(); const b = Nova.bmi(); const w = Nova.latestWeight();
+    const bp = p.data.bp.slice(-1)[0]; const gl = p.data.glucose.slice(-1)[0];
+    const meals = Nova.dayTotals(); const ws = p.data.workouts;
+    const weekW = p.data.weights.filter(x=>new Date(x.ts) > new Date(Date.now()-7*864e5));
+    const trend = (weekW.length>=2)? (weekW[weekW.length-1].kg - weekW[0].kg) : null;
+    const recs = [];
+    if (b && b >= 30) recs.push(L('وزنك في نطاق السمنة. أنسب بداية: عجز سعرات بسيط (٣٠٠–٥٠٠ سعرة) + مشي يومي، مش حمية قاسية.','Your weight is in the obesity range. The soundest start is a modest calorie deficit (300–500 kcal) plus daily walking, not a crash diet.'));
+    if (b && b < 18.5) recs.push(L('وزنك أقل من الطبيعي. محتاجة سعرات وبروتين أعلى، وتقييم طبي للأسباب.','Your weight is below the healthy range. You need more calories and protein, plus a medical check of the causes.'));
+    if (bp && (bp.sys>=130||bp.dia>=85)) recs.push(L('آخر ضغط سجلتيه أعلى من المثالي — قللي الملح، وامشي، وقيسي بانتظام، واعرضي القياس على دكتور.','Your last blood pressure is above the ideal — cut salt, walk, keep measuring, and show the readings to a doctor.'));
+    if (gl && gl.mgdl >= 100) recs.push(L('سكرك الصايم في نطاق محتاج متابعة — قللي المشروبات السكرية والعصاير، وزوّدي الخضار والبروتين والمشي بعد الأكل.','Your fasting glucose is in a range worth following — cut sugary drinks and juices, and add vegetables, protein and a walk after meals.'));
+    const water = Nova.todayWater();
+    if (water < 8) recs.push(L('مية النهاردة '+num(water)+' كوب من ٨. ابدئي بكوب قبل كل وجبة.','Water today is '+num(water)+' of 8 cups. Start with a glass before each meal.'));
+    if (meals.kcal === 0) recs.push(L('مسجلتيش أكل النهاردة — التسجيل هو اللي بيخلي الأرقام مفيدة.','Nothing logged today — logging is what makes the numbers useful.'));
+    if (!ws.length) recs.push(L('مفيش تمارين مسجلة. ٣ جلسات في الأسبوع، ٢٠ دقيقة، بداية كويسة.','No sessions logged. Three 20-minute sessions a week is a good start.'));
+    if (!recs.length) recs.push(L('بياناتك في نطاق كويس — كمّلي التسجيل أسبوع كامل عشان الصورة تبقى أوضح.','Your numbers look fine — keep logging for a full week so the picture is clearer.'));
+
+    return `<div class="no-print"><button class="btn sm" data-act="nav" data-to="home" style="margin-bottom:12px">← ${L('رجوع','Back')}</button></div>
+      <div class="card">
+        <div class="row between"><div><div class="small">${L('تقرير مجاني','Free report')}</div><h2 style="margin:2px 0">${esc(p.name||L('بدون اسم','No name'))}</h2>
+          <div class="small">${dstr(todayISO())} · ${L('كود','Code')}: ${esc(refCode(p))}</div></div>
+          <div class="no-print"><button class="btn sm" data-act="print">${icon('doc')} ${L('طباعة / PDF','Print / PDF')}</button></div></div>
+        <hr class="sep">
+        <dl class="kv">
+          <dt>${L('الوزن','Weight')}</dt><dd>${w? num(w.kg)+' '+L('كجم','kg'):'—'}</dd>
+          <dt>${L('مؤشر كتلة الجسم','BMI')}</dt><dd>${b? num(b)+' — '+Nova.bmiClass(b).label:'—'}</dd>
+          <dt>${L('اتجاه الأسبوع','This week')}</dt><dd>${trend===null? L('محتاج قياسين','Needs two readings') : (trend>0?'+':'')+num(trend.toFixed(1))+' '+L('كجم','kg')}</dd>
+          <dt>${L('آخر ضغط','Last BP')}</dt><dd>${bp? num(bp.sys)+'/'+num(bp.dia):'—'}</dd>
+          <dt>${L('آخر سكر صايم','Last fasting glucose')}</dt><dd>${gl? num(gl.mgdl)+' mg/dL':'—'}</dd>
+          <dt>${L('أكل النهاردة','Food today')}</dt><dd>${num(Math.round(meals.kcal))} ${L('سعرة','kcal')}</dd>
+          <dt>${L('تمارين مسجلة','Sessions')}</dt><dd>${num(ws.length)}</dd>
+        </dl>
+        <hr class="sep">
+        <h3>${L('نصايح عامة من بياناتك','General advice from your data')}</h3>
+        <ul class="prose" style="padding-inline-start:20px">${recs.map(r=>`<li>${esc(r)}</li>`).join('')}</ul>
+        <div class="notice warn" style="margin-top:12px">${L('التقرير ده تعليمي وملخص لتسجيلاتك انتي. مش تشخيص ولا خطة علاج، ومش بديل عن طبيب.','This report is educational and summarises your own entries. It is not a diagnosis or a treatment plan, and not a substitute for a doctor.')}</div>
+      </div>
+      <div class="card grad no-print" style="margin-top:12px">
+        <h3>${L('عايزة خطة مخصوصة ليكي؟','Want a plan built for you?')}</h3>
+        <p class="small">${L('متابعة شهر كامل مع د. أمنية — ٢٥٠ جنيه بدل ٣٥٠ — خطة أكل على حالتك، مراجعة أسبوعية، وأسئلة على واتساب.','A full month with Dr. Omnia — 250 EGP instead of 350 — a plan for your case, weekly review, and questions on WhatsApp.')}</p>
+        <a class="btn primary block" href="${waLink(bookingMessage())}" target="_blank" rel="noopener">${icon('wa')} ${L('احجزي متابعة','Book a follow-up')}</a>
+        <div class="row" style="margin-top:8px"><button class="btn sm ghost" data-act="nav" data-to="plans">${L('تفاصيل الخطط','Plan details')}</button></div>
+      </div>`;
+  };
+
+  /* ---------------- Owner: codes ---------------- */
+  window.Views.codes = function(){
+    const rows = Nova.state.profiles.map(p=>{
+      const w = (p.data.weights||[]).slice(-1)[0];
+      return `<div class="item"><div class="grow"><b>${esc(p.name||L('بدون اسم','No name'))}</b>
+        <small>${esc(refCode(p))} · ${w? num(w.kg)+' '+L('كجم','kg'):L('مفيش وزن','no weight')} · ${dstr(p.createdAt)}</small></div>
+        <button class="btn sm" data-act="copyText" data-t="${esc(refCode(p))}">${L('نسخ','Copy')}</button></div>`;
+    }).join('') || `<div class="empty">${L('مفيش بروفايلات لسه','No profiles yet')}</div>`;
+    return `${pageHead(L('أكواد المتابعة','Follow-up codes'), L('كل بروفايل على الجهاز ده واخد كود — ده اللي بتوصلك بيه الطلبات.','Every profile on this device has a code — that is how requests reach you.'))}
+      <div class="notice info">${L('الصفحة دي محلية على الجهاز ده. الأكواد بتتولد أول ما البروفايل يتعمل، وبتتبعت لك جوه رسالة الواتساب. لو عايزة تجمعي أكواد كل المستخدمين، خلي كل واحدة تبعت الكود في رسالتها.','This page is local to this device. Codes are created when a profile is made and travel inside the WhatsApp message. To collect every user’s code, ask them to send it with their message.')}</div>
+      <div class="card" style="margin-top:12px"><h3>${L('الأكواد','Codes')}</h3><div class="list" style="margin-top:10px">${rows}</div></div>
+      <div class="card" style="margin-top:12px"><h3>${L('إزاي الكود يشتغل؟','How a code works')}</h3>
+        <ol class="prose" style="padding-inline-start:20px">
+          <li>${L('المستخدمة تفتح التطبيق وتعمل بروفايل، فيطلع لها كود زي NOVA-7K2P.','A user opens the app, creates a profile, and gets a code like NOVA-7K2P.')}</li>
+          <li>${L('لما تضغط «احجزي متابعة»، الكود بيتبعت جوه رسالة الواتساب مع بياناتها.','When she taps “Book a follow-up”, the code travels inside the WhatsApp message with her details.')}</li>
+          <li>${L('انتي بتحددي الخصم وقت الرد. التطبيق مش بيحسب خصم أوتوماتيك.','You decide the discount when you reply. The app never applies a discount automatically.')}</li>
+        </ol></div>`;
+  };
+
+  /* ---------------- Profile ---------------- */
+  window.Views.profile = function(){
+    const p = P();
+    return `${pageHead(L('حسابي','Profile'), L('بياناتك وإعداداتك — كلها على جهازك.','Your details and settings — all on your device.'))}
+      <div class="card">
+        <div class="row" style="gap:14px"><div class="icon-btn avatar" style="width:52px;height:52px;font-size:1.2rem">${esc((p.name||'N').slice(0,1).toUpperCase())}</div>
+          <div class="grow"><b style="font-size:1.05rem">${esc(p.name||L('بدون اسم','No name'))}</b>
+            <div class="small">${roleLabel(p.role)} · ${esc(refCode(p))}</div></div>
+          <button class="btn sm" data-act="modal" data-m="editProfile">${L('تعديل','Edit')}</button></div>
+      </div>
+      <div class="card" style="margin-top:12px">
+        <h3>${L('اللغة','Language')}</h3>
+        <div class="chips" style="margin-top:8px">
+          <button class="chip ${Nova.state.lang!=='en'?'on':''}" data-act="setLang" data-k="ar">العربية</button>
+          <button class="chip ${Nova.state.lang==='en'?'on':''}" data-act="setLang" data-k="en">English</button>
+        </div>
+      </div>
+      <div class="card" style="margin-top:12px">
+        <h3>${L('الأجهزة','Devices')}</h3>
+        <p class="small">${L('ربط الساعات والأجهزة الذكية محتاج حساب وتطبيق من الشركة المصنعة — مش متاح في النسخة المجانية.','Connecting watches and wearables needs an account and the maker’s app — not available in the free version.')}</p>
+        <span class="badge-soon">${L('قريبًا','Coming soon')}</span>
+      </div>
+      <div class="card" style="margin-top:12px">
+        <h3>${L('بياناتك','Your data')}</h3>
+        <div class="btn-row" style="margin-top:8px">
+          <button class="btn" data-act="exportData">${L('تصدير نسخة','Export a copy')}</button>
+          <button class="btn" data-act="nav" data-to="admin">${L('لوحة المتابعة','Dashboard')}</button>
+          <button class="btn danger" data-act="wipe">${L('مسح كل البيانات','Delete all data')}</button>
+        </div>
+        <p class="small" style="margin-top:10px">${L('كل حاجة متخزنة في المتصفح على الجهاز ده. مفيش سيرفر ومفيش حساب أونلاين، فمفيش مزامنة بين الأجهزة. لو مسحتي بيانات المتصفح، البيانات بتروح.','Everything is stored in this browser on this device. No server, no online account, so no syncing between devices. Clearing browser data deletes it.')}</p>
+      </div>
+      <div class="card" style="margin-top:12px">
+        <h3>${L('عن التطبيق','About')}</h3>
+        <p class="small">${L('NOVA WELLNESS — نسخة مجانية بالكامل، بيانات محلية، بدون أي دفع إلكتروني. المحتوى تعليمي ومش تشخيص أو وصفة.','NOVA WELLNESS — a completely free build with local data and no online payment. Content is educational, not a diagnosis or prescription.')}</p>
+        <div class="row" style="margin-top:8px"><button class="btn sm" data-act="nav" data-to="plans">${L('خطط المتابعة','Follow-up plans')}</button></div>
+      </div>`;
+  };
+
+  window.modals = window.modals || {};
+  window.modals.editProfile = function(){
+    const p = P();
+    return `<h3>${L('تعديل البروفايل','Edit profile')}</h3>
+      <form data-act="saveProfile">
+        <div class="field"><label>${L('الاسم','Name')}</label><input name="name" value="${esc(p.name)}" required></div>
+        <div class="grid g2">
+          <div class="field"><label>${L('النوع','Sex')}</label><select name="sex"><option value="female" ${p.sex==='female'?'selected':''}>${L('أنثى','Female')}</option><option value="male" ${p.sex==='male'?'selected':''}>${L('ذكر','Male')}</option></select></div>
+          <div class="field"><label>${L('سنة الميلاد','Birth year')}</label><input name="birthYear" type="number" min="1930" max="2020" value="${p.birthYear||''}"></div>
+          <div class="field"><label>${L('الطول (سم)','Height (cm)')}</label><input name="heightCm" type="number" min="120" max="220" value="${p.heightCm||''}"></div>
+          <div class="field"><label>${L('الدور','Role')}</label><select name="role">
+            ${[['member',L('مستخدمة','Member')],['dietitian',L('أخصائية تغذية','Dietitian')],['trainer',L('مدربة','Trainer')],['admin',L('مديرة','Admin')]].map(([k,v])=>`<option value="${k}" ${p.role===k?'selected':''}>${v}</option>`).join('')}
+          </select></div>
+        </div>
+        <div class="row"><button class="btn primary" type="submit">${L('حفظ','Save')}</button><button class="btn ghost" type="button" data-act="closeModal">${L('إلغاء','Cancel')}</button></div>
+      </form>`;
+  };
+
+  /* ---------------- Admin / professional dashboard ---------------- */
+  window.Views.admin = function(){
+    const profiles = Nova.state.profiles;
+    const cards = profiles.map(p=>{
+      const w = (p.data.weights||[]).slice(-1)[0];
+      const b = p.heightCm && w ? +(w.kg/Math.pow(p.heightCm/100,2)).toFixed(1) : null;
+      const bp = (p.data.bp||[]).slice(-1)[0];
+      return `<div class="card" style="margin-bottom:10px">
+        <div class="row between"><div><b>${esc(p.name||L('بدون اسم','No name'))}</b>
+          <div class="small">${roleLabel(p.role)} · ${esc(refCode(p))} · ${dstr(p.createdAt)}</div></div>
+          <div class="row"><button class="btn sm" data-act="switchProfile" data-id="${p.id}">${L('فتح','Open')}</button></div></div>
+        <div class="row wrap" style="margin-top:10px;gap:6px">
+          <span class="pill ${b && b>=30?'warn':'mute'}">BMI ${b? num(b):'—'}</span>
+          <span class="pill ${bp && (bp.sys>=140||bp.dia>=90)?'bad':'mute'}">${L('ضغط','BP')} ${bp? num(bp.sys)+'/'+num(bp.dia):'—'}</span>
+          <span class="pill mute">${L('أكل','Food')} ${num(Math.round((p.data.meals[dayKey()]||[]).reduce((a,m)=>a+m.kcal,0)))}</span>
+          <span class="pill mute">${L('تمارين','Sessions')} ${num((p.data.workouts||[]).length)}</span>
+        </div>
+      </div>`;
+    }).join('') || `<div class="empty">${L('مفيش بروفايلات','No profiles')}</div>`;
+
+    const audit = (Nova.state.audit||[]).slice(0,20).map(a=>`<div class="item"><div class="grow"><b>${esc(a.action)}</b><small>${esc(a.who)} · ${dtime(a.ts)}${a.detail? ' · '+esc(a.detail):''}</small></div></div>`).join('') || `<div class="empty">${L('مفيش سجل','No log yet')}</div>`;
+
+    return `${pageHead(L('لوحة المتابعة','Dashboard'), L('متابعة محلية: البروفايلات، الأعلام، التقرير، والسجل.','Local dashboard: profiles, flags, reports and the audit log.'))}
+      <div class="grid g4" style="margin-bottom:12px">
+        ${statCard(L('بروفايلات','Profiles'), num(profiles.length), L('على الجهاز','on this device'), 'info')}
+        ${statCard(L('أعلام خطر','Flags'), num(Nova.flags().length), L('للبروفايل المفتوح','for open profile'), Nova.flags().length? 'warn':'ok')}
+        ${statCard(L('جلسات مسجلة','Sessions'), num((P().data.workouts||[]).length), '', 'ok')}
+        ${statCard(L('أكواد','Codes'), num(profiles.length), L('جاهزة للإرسال','ready to send'), 'mute')}
+      </div>
+      <div class="card"><div class="row between"><h3>${L('تقرير البروفايل المفتوح','Report for the open profile')}</h3>
+        <div class="row"><button class="btn sm" data-act="nav" data-to="report">${L('فتح التقرير','Open report')}</button></div></div>
+        <p class="small">${L('التقرير بيطلع من تسجيلات البروفايل المفتوح، وبيتطبع من المتصفح كـ PDF.','The report is built from the open profile’s entries and prints from the browser as a PDF.')}</p></div>
+      <div class="section-head"><h2>${L('البروفايلات','Profiles')}</h2></div>${cards}
+      <div class="card"><div class="row between"><h3>${L('سجل النشاط','Audit log')}</h3><span class="small">${L('آخر ٢٠','last 20')}</span></div>
+        <div class="list" style="margin-top:10px">${audit}</div></div>
+      <div class="notice info" style="margin-top:12px">${L('الأدوار هنا محلية: أي حد على الجهاز ده يقدر يفتح أي بروفايل. الحماية الحقيقية محتاجة سيرفر وتسجيل دخول — ودي مش موجودة في النسخة المجانية.','Roles here are local: anyone on this device can open any profile. Real protection needs a server and sign-in — not part of this free build.')}</div>`;
+  };
+
+  Object.assign(window.Actions, {
+    print(){ window.print(); },
+    copyCode(){ copyText(refCode(P())); },
+    copyText(t){ copyText(t); },
+    switchProfile(id){ Nova.setActive(id); toast(L('اتفتح','Opened')); go('#/admin'); },
+    saveProfile(form){
+      const h = +form.heightCm.value;
+      if (h && (h<120||h>220)) return toast(L('الطول مش منطقي','Height looks off'));
+      Nova.update({name:form.name.value.trim(), sex:form.sex.value, birthYear:+form.birthYear.value||null, heightCm:h||null, role:form.role.value});
+      closeModal(); toast(L('اتحفظ','Saved')); render();
+    },
+    setLang(k){ Nova.state.lang = k; Nova.save(); document.documentElement.lang = k==='en'?'en':'ar'; document.documentElement.dir = k==='en'?'ltr':'rtl'; render(); },
+    exportData(){ download('nova-wellness-data.json', JSON.stringify(Nova.state, null, 2)); },
+    wipe(){
+      if(!confirm(L('ده هيمسح كل البيانات على الجهاز ده نهائي. متأكدة؟','This deletes every record on this device for good. Are you sure?'))) return;
+      Nova.reset(); location.hash = ''; location.reload();
+    }
+  });
+})();
