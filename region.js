@@ -27,15 +27,13 @@
     return num(amount) + ' ' + L(PRICES[get()].curAr, PRICES[get()].curEn);
   }
   function priceText(){
-    const p = PRICES[get()];
-    if (get() === 'egypt') return L(num(p.month)+' جنيه بدل '+num(p.before), '250 instead of 350 EGP');
-    if (get() === 'gulf') return L(num(p.month)+' ريال (حوالي '+num(p.usd)+' دولار تقريبي)', '49 SAR (about $13, approximate)');
-    return L(num(p.month)+' دينار عراقي', '25,000 IQD');
+    return L('السعر النهائي تحدده د. أمنية', 'The final price is set by Dr. Omnia');
   }
   function quarterText(){
-    const p = PRICES[get()];
-    if (p.quarter) return L(num(p.quarter)+' جنيه لـ٣ شهور', '650 EGP for 3 months');
-    return L('٣ شهور — السعر بيتحدد على واتساب', '3 months — price agreed on WhatsApp');
+    return L('٣ شهور — السعر النهائي تحدده د. أمنية', '3 months — the final price is set by Dr. Omnia');
+  }
+  function currencyLabel(){
+    return L(PRICES[get()].curAr, PRICES[get()].curEn);
   }
   function payNote(){
     if (get() === 'egypt') return L('الدفع بيتفق عليه مع د. أمنية على واتساب بعد الحجز. مفيش أي دفع جوه التطبيق.','Payment is arranged with Dr. Omnia on WhatsApp after booking. Nothing is paid inside the app.');
@@ -50,5 +48,5 @@
     render();
   };
 
-  window.Region = { get, set, applyFoods, money, priceText, quarterText, payNote, t, label:() => L(LABEL[get()][0], LABEL[get()][1]), list: Object.keys(PRICES) };
+  window.Region = { get, set, applyFoods, money, priceText, quarterText, currencyLabel, payNote, t, label:() => L(LABEL[get()][0], LABEL[get()][1]), list: Object.keys(PRICES) };
 })();

@@ -275,8 +275,9 @@
     ]],
     ['المتابعة','Follow-up',[
       ['myplan','خطتي الشاملة','٤ أسابيع أكل وحركة','doc','nutrition'],
+      ['notify','التنبيهات','تذكير المية والدوا','assistant','assistant'],
       ['follow','متابعتي','كودك وحالة متابعتك','heart','plans'],
-      ['plans','خطط المتابعة', L('٢٥٠ و٦٥٠ جنيه','250 and 650 EGP'),'heart','plans']
+      ['plans','خطط المتابعة', L('السعر تحدده د. أمنية','Price set by Dr. Omnia'),'heart','plans']
     ]],
     ['حسابي','Account',[
       ['profile','حسابي','الثيم واللغة والبيانات','profile','assistant']
@@ -321,7 +322,7 @@
   /* ---------- router ---------- */
   const ROUTES = {
     home, more, plans:()=>Views.plans(), report:()=>Views.report(), codes:()=>Views.codes(),
-    book:()=>Views.book(), why:()=>Views.why(), conditions:()=>Views.conditions(), follow:()=>Views.follow(), tools:()=>Views.tools(), myplan:()=>Views.myplan(),
+    book:()=>Views.book(), why:()=>Views.why(), conditions:()=>Views.conditions(), follow:()=>Views.follow(), tools:()=>Views.tools(), myplan:()=>Views.myplan(), notify:()=>Views.notify(),
     admin:()=>Views.admin(), profile:()=>Views.profile(), health:()=>Views.health(),
     nutrition:()=>Views.nutrition(), fitness:()=>Views.fitness(), market:()=>Views.market(),
     education:()=>Views.education(), assistant:()=>Views.assistant(), telehealth:()=>Views.telehealth(),
@@ -405,6 +406,7 @@
     document.documentElement.lang = lang==='en'?'en':'ar';
     document.documentElement.dir = lang==='en'?'ltr':'rtl';
     setTimeout(()=>{ const s = document.getElementById('splash'); if (s) s.classList.add('hide'); }, 500);
+    if (window.Notif){ Notif.tick(); setInterval(()=>Notif.tick(), 60000); }
     render();
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
   });
