@@ -1,4 +1,4 @@
-const CACHE = 'nova-v6';
+const CACHE = 'nova-v7';
 const FILES = [
   './', './index.html', './manifest.webmanifest',
   './app.css', './i18n.js', './store.js', './pack-foods.js', './pack-content.js', './data.js', './content.js',

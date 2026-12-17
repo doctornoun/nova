@@ -270,8 +270,7 @@
     const [route, param] = raw.split('/');
     const app = document.getElementById('app');
     let body;
-    if (!needPack(ROUTE_PACK[route])) body = loadingCard();
-    else if (route === 'article') body = Views.article(param);
+    if (route === 'article') body = Views.article(param);
     else if (route === 'program') body = Views.program(param);
     else body = (ROUTES[route] || home)();
     const active = route || 'home';
