@@ -13,10 +13,15 @@
   }
   function dayMeals(week, day){
     const F = FOODS();
+    const tg = target() || 2000;
+    const share = { breakfast:0.25, lunch:0.35, dinner:0.25, snack:0.15 };
     return MEALS.map(([key, label], mi) => {
       const pool = F.map((f,i)=>({f,i})).filter(x => (x.f.meals||[]).includes(key));
-      const pick = pool.length ? pool[(week*17 + day*7 + mi*5) % pool.length] : {f:F[0], i:0};
-      return { key, label: label(), f: pick.f, i: pick.i };
+      if (!pool.length) return { key, label:label(), f:F[0], i:0 };
+      const want = tg * share[key];
+      const near = pool.slice().sort((a,b)=>Math.abs(a.f.kcal-want)-Math.abs(b.f.kcal-want)).slice(0,4);
+      const pick = near[(week*7 + day + mi) % near.length];
+      return { key, label:label(), f:pick.f, i:pick.i };
     });
   }
   function dayWorkout(week, day){
