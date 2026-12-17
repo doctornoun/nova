@@ -213,6 +213,12 @@
         <div style="margin-top:8px">${Nova.state.profiles.map(x=>`<button class="btn sm block" style="margin-bottom:6px" data-act="lockSwitch" data-k="${x.id}">${x.id===p.id? '✓ ':''}${esc(x.name||L('بدون اسم','No name'))}${x.pin? ' 🔒':''}</button>`).join('')}</div>
       </div>`:''}
       <div class="card" style="margin-top:12px">
+        <h3>${L('شاركي كودك','Share your code')}</h3>
+        <p class="small">${L('لو صاحبتك جربت التطبيق وقالت كودك، د. أمنية بتشوف الكود في رسالتها. مفيش خصم أوتوماتيك — هي اللي بتقرر.','If a friend tries the app and mentions your code, Dr. Omnia sees it in her message. Nothing is discounted automatically — she decides.')}</p>
+        <div class="row between" style="margin-top:8px"><code style="font-size:1.1rem;font-weight:800;color:var(--accent-strong)">${esc(refCode(p))}</code>
+          <a class="btn sm" href="https://wa.me/?text=${encodeURIComponent(L('جربي تطبيق Novia — صحتك على طريقتك: https://doctornoun.github.io/nova/ — كودي: ','Try the Novia app: https://doctornoun.github.io/nova/ — my code: ')+refCode(p))}" target="_blank" rel="noopener">${L('شاركي على واتساب','Share on WhatsApp')}</a></div>
+      </div>
+      <div class="card" style="margin-top:12px">
         <h3>${L('بياناتك','Your data')}</h3>
         <div class="btn-row" style="margin-top:8px">
           <button class="btn" data-act="exportData">${L('تصدير نسخة','Export a copy')}</button>
@@ -249,9 +255,38 @@
   };
 
   /* ---------------- Admin / professional dashboard ---------------- */
+  function last7(){
+    const out = [];
+    for (let i=6; i>=0; i--){ const d = new Date(); d.setDate(d.getDate()-i); out.push(d.toISOString().slice(0,10)); }
+    return out;
+  }
+  function weekStats(p){
+    const days = last7();
+    const meals = p.data.meals || {};
+    const mealsDays = days.filter(d => (meals[d]||[]).length).length;
+    const mealsCount = days.reduce((a,d)=>a + (meals[d]||[]).length, 0);
+    const ws = (p.data.workouts||[]).filter(w => days.indexOf(String(w.ts||'').slice(0,10)) >= 0).length;
+    const waterDays = days.filter(d => (p.data.water||{})[d] > 0).length;
+    const weights = (p.data.weights||[]);
+    const first = weights.find(w => String(w.ts||'').slice(0,10) >= days[0]);
+    const last = weights.slice(-1)[0];
+    const dw = (first && last && first !== last) ? +(last.kg - first.kg).toFixed(1) : null;
+    return { days, mealsDays, mealsCount, sessions: ws, waterDays, dw, lastWeight: last? last.kg : null };
+  }
+
   window.Views.admin = function(){
     const gated = ownerGate(); if (gated) return gated;
     const profiles = Nova.state.profiles;
+    const wk = profiles.map(p => ({ p, s: weekStats(p) }));
+    const totMeals = wk.reduce((a,x)=>a + x.s.mealsCount, 0);
+    const totSess = wk.reduce((a,x)=>a + x.s.sessions, 0);
+    const activeFollow = profiles.filter(p => p.follow && p.follow.end && new Date(p.follow.end) >= new Date(new Date().toISOString().slice(0,10))).length;
+    const maxMeals = Math.max(1, ...last7().map(d => profiles.reduce((a,p)=>a + (((p.data.meals||{})[d])||[]).length, 0)));
+    const chart = last7().map(d => {
+      const n = profiles.reduce((a,p)=>a + (((p.data.meals||{})[d])||[]).length, 0);
+      const h = Math.round(n / maxMeals * 100);
+      return `<div style="flex:1;text-align:center"><div style="height:70px;display:flex;align-items:flex-end"><i style="display:block;width:100%;height:${h}%;min-height:3px;border-radius:6px 6px 0 0;background:var(--accent)"></i></div><div class="small" style="margin-top:4px">${d.slice(8)}</div></div>`;
+    }).join('');
     const cards = profiles.map(p=>{
       const w = (p.data.weights||[]).slice(-1)[0];
       const b = p.heightCm && w ? +(w.kg/Math.pow(p.heightCm/100,2)).toFixed(1) : null;
@@ -259,7 +294,8 @@
       return `<div class="card" style="margin-bottom:10px">
         <div class="row between"><div><b>${esc(p.name||L('بدون اسم','No name'))}</b>
           <div class="small">${roleLabel(p.role)} · ${esc(refCode(p))} · ${dstr(p.createdAt)}</div></div>
-          <div class="row"><button class="btn sm" data-act="switchProfile" data-id="${p.id}">${L('فتح','Open')}</button></div></div>
+          <div class="row"><button class="btn sm ghost" data-act="weekCard" data-k="${p.id}">${L('كارت الأسبوع','Week card')}</button>
+            <button class="btn sm" data-act="switchProfile" data-id="${p.id}">${L('فتح','Open')}</button></div></div>
         <div class="row wrap" style="margin-top:10px;gap:6px">
           <span class="pill mute">${L('آخر نشاط','Last activity')} ${p.data.weights.length? dstr(p.data.weights[p.data.weights.length-1].ts) : L('مفيش','none')}</span>
           <span class="pill mute">${L('أكل مسجل','Meals logged')} ${num(Object.keys(p.data.meals||{}).length)} ${L('يوم','days')}</span>
@@ -276,6 +312,16 @@
         ${statCard(L('أعلام خطر','Flags'), num(Nova.flags().length), L('للبروفايل المفتوح','for open profile'), Nova.flags().length? 'warn':'ok')}
         ${statCard(L('جلسات مسجلة','Sessions'), num((P().data.workouts||[]).length), '', 'ok')}
         ${statCard(L('أكواد','Codes'), num(profiles.length), L('جاهزة للإرسال','ready to send'), 'mute')}
+      </div>
+      <div class="card" style="margin-bottom:12px">
+        <div class="row between"><h3 style="margin:0">${L('آخر ٧ أيام','Last 7 days')}</h3><span class="pill mute">${L('من بيانات الجهاز','from this device')}</span></div>
+        <div class="row" style="gap:6px;margin-top:12px;align-items:flex-end">${chart}</div>
+        <div class="row wrap" style="gap:8px;margin-top:12px">
+          <span class="pill mute">${L('وجبات مسجلة','meals logged')}: ${num(totMeals)}</span>
+          <span class="pill mute">${L('جلسات','sessions')}: ${num(totSess)}</span>
+          <span class="pill mute">${L('متابعات مفعّلة','active follow-ups')}: ${num(activeFollow)}</span>
+        </div>
+        <p class="small" style="margin-top:10px">${L('الأرقام دي من البروفايلات الموجودة على الجهاز ده بس — مفيش بيانات بتيجي من أجهزة تانية.','These numbers come only from the profiles on this device — nothing arrives from other devices.')}</p>
       </div>
       <div class="card"><div class="row between"><h3>${L('ملخص البروفايل المفتوح','Summary for the open profile')}</h3>
         <div class="row"><button class="btn sm" data-act="nav" data-to="report">${L('فتح التقرير','Open report')}</button></div></div>
@@ -302,6 +348,30 @@
     copyCode(){ copyText(refCode(P())); },
     copyText(t){ copyText(t); },
     switchProfile(id){ Nova.setActive(id); toast(L('اتفتح','Opened')); go('#/admin'); },
+    weekCard(id){
+      const p = Nova.state.profiles.find(x => x.id === id); if (!p) return;
+      const s = weekStats(p);
+      const flagText = (function(){
+        const out = [];
+        if (!s.mealsDays) out.push(L('مفيش أكل مسجل الأسبوع ده','No meals logged this week'));
+        if (s.dw !== null && Math.abs(s.dw) >= 1) out.push(L('تغيّر وزن ','Weight change ')+num(Math.abs(s.dw))+L(' كجم',' kg'));
+        if (!s.sessions) out.push(L('مفيش جلسات تمرين','No workout sessions'));
+        return out.length ? out : [L('مفيش حاجة ملفتة','Nothing stands out')];
+      })();
+      openModal(`<h3>${L('كارت أسبوع','Week card')} — ${esc(p.name||L('بدون اسم','No name'))}</h3>
+        <div class="small">${esc(refCode(p))} · ${L('آخر ٧ أيام','last 7 days')}</div>
+        <dl class="kv" style="margin-top:12px">
+          <dt>${L('أيام فيها أكل','Days with food')}</dt><dd>${num(s.mealsDays)}/7</dd>
+          <dt>${L('وجبات مسجلة','Meals logged')}</dt><dd>${num(s.mealsCount)}</dd>
+          <dt>${L('جلسات تمرين','Workout sessions')}</dt><dd>${num(s.sessions)}</dd>
+          <dt>${L('أيام مية','Water days')}</dt><dd>${num(s.waterDays)}/7</dd>
+          <dt>${L('آخر وزن','Latest weight')}</dt><dd>${s.lastWeight? num(s.lastWeight)+L(' كجم',' kg') : L('مفيش','none')}</dd>
+          <dt>${L('تغيّر الوزن','Weight change')}</dt><dd>${s.dw === null ? L('مش كفاية قياسات','not enough data') : (s.dw > 0? '+'+num(s.dw) : num(s.dw))+L(' كجم',' kg')}</dd>
+        </dl>
+        <div class="notice info" style="margin-top:12px">${flagText.map(t=>esc(t)).join(' · ')}</div>
+        <p class="small" style="margin-top:10px">${L('الكارت ده ملخص أرقام مسجلة، مش تقييم طبي ولا تشخيص.','This card summarises logged numbers; it is not a medical assessment or a diagnosis.')}</p>
+        <div class="row" style="margin-top:12px"><button class="btn" onclick="window.print()">${L('طباعة','Print')}</button><button class="btn ghost" data-act="closeModal">${L('إغلاق','Close')}</button></div>`);
+    },
     saveProfile(form){
       const h = +form.heightCm.value;
       if (h && (h<120||h>220)) return toast(L('الطول مش منطقي','Height looks off'));
