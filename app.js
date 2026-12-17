@@ -162,12 +162,12 @@
     const hour = new Date().getHours();
     const greet = hour < 12 ? L('صباح الخير','Good morning') : hour < 18 ? L('مساء الخير','Good afternoon') : L('مساء الخير','Good evening');
     const tiles = [
-      ['health', L('صحتي','My Health'), L('قياساتك وتحاليلك','Measurements & labs'), 'health', '#FF7A59'],
-      ['nutrition', L('تغذية','Nutrition'), L('سجّلي أكلك','Log your food'), 'nutrition', '#12A87A'],
-      ['fitness', L('رياضة','Fitness'), L('تمرين النهاردة','Today’s session'), 'fitness', '#0EA5B7'],
-      ['education', L('تثقيف','Education'), L('محتوى موثوق','Trusted reading'), 'education', '#7C5CFF'],
-      ['assistant', L('المساعد','Assistant'), L('اسألي عن أرقامك','Ask about your data'), 'assistant', '#D98A0B'],
-      ['report', L('تقريري','My report'), L('ملخص مجاني','Free summary'), 'doc', '#2D7FF9']
+      ['health', L('صحتي','My Health'), L('قياساتك وتحاليلك','Measurements & labs'), 'health', 'health'],
+      ['nutrition', L('تغذية','Nutrition'), L('سجّلي أكلك','Log your food'), 'nutrition', 'nutrition'],
+      ['fitness', L('رياضة','Fitness'), L('تمرين النهاردة','Today’s session'), 'fitness', 'fitness'],
+      ['education', L('تثقيف','Education'), L('محتوى موثوق','Trusted reading'), 'education', 'edu'],
+      ['assistant', L('المساعد','Assistant'), L('اسألي عن أرقامك','Ask about your data'), 'assistant', 'assistant'],
+      ['report', L('تقريري','My report'), L('ملخص مجاني','Free summary'), 'doc', 'report']
     ];
     return `
       <div class="row between" style="margin-bottom:14px">
@@ -196,7 +196,7 @@
       </div>
 
       <div class="tiles" style="margin-top:12px">
-        ${tiles.map(([to,title,sub,ic,col])=>`<div class="tile" data-act="nav" data-to="${to}"><div class="ic" style="background:${col}1F;color:${col}">${icon(ic)}</div><b>${title}</b><small>${sub}</small></div>`).join('')}
+        ${tiles.map(([to,title,sub,ic,tone])=>`<div class="tile tone-${tone}" data-act="nav" data-to="${to}"><div class="ic">${icon(ic)}</div><b>${title}</b><small>${sub}</small></div>`).join('')}
       </div>
 
       ${flags.length? `<div class="section-head"><h2>${L('محتاج انتباه','Worth a look')}</h2><a class="small" href="#/health">${L('كل الأعلام','All flags')}</a></div>
@@ -212,20 +212,50 @@
       <div class="local-note">${icon('lock')}<span>${L('كل بياناتك على جهازك. مفيش سيرفر ومفيش حساب أونلاين.','All your data is on this device. No server, no online account.')}</span></div>`;
   }
 
-  /* ---------- more menu ---------- */
+  /* ---------- full menu (drawer) ---------- */
+  let MQ = '';
+  const MENU = [
+    ['اليوم','Today',[
+      ['home','الرئيسية','كل حاجة من هنا','home','assistant'],
+      ['report','تقريري','ملخص مجاني + دعوة للمتابعة','doc','report']
+    ]],
+    ['صحتي','My health',[
+      ['health','صحتي','قياسات، ضغط، سكر، تحاليل','health','health'],
+      ['tools','الأدوات','حاسبات ومؤقتات ودفاتر','plus','tools']
+    ]],
+    ['تغذية','Nutrition',[
+      ['nutrition','تغذية','سجّلي أكلك وشوفي أرقامك','nutrition','nutrition'],
+      ['market','السوق','منتجات د. أمنية','market','market']
+    ]],
+    ['حركة','Movement',[
+      ['fitness','رياضة','برامج وتمارين وتقدّم','fitness','fitness']
+    ]],
+    ['تعلّم','Learn',[
+      ['education','تثقيف صحي','مقالات قصيرة بمصادر','education','edu'],
+      ['assistant','المساعد','أسئلة وأجوبة محلية','assistant','assistant']
+    ]],
+    ['المتابعة','Follow-up',[
+      ['plans','خطط المتابعة','٢٥٠ و٦٥٠ جنيه','heart','plans'],
+      ['codes','أكواد المتابعة','لصاحبة التطبيق','check','plans'],
+      ['admin','لوحة المتابعة','بروفايلات وأعلام وسجل','doc','report']
+    ]],
+    ['حسابي','Account',[
+      ['profile','حسابي','الثيم واللغة والبيانات','profile','assistant']
+    ]]
+  ];
   function more(){
-    const items = [['market',L('السوق','Market'),L('قريبًا','Coming soon'),'market'],
-      ['education',L('تثقيف صحي','Health education'),L('١٢ مقال','12 articles'),'education'],
-      ['assistant',L('المساعد','Assistant'),L('بقواعد محلية','Local rules'),'assistant'],
-      ['plans',L('خطط المتابعة','Follow-up plans'),L('٢٥٠ جنيه','250 EGP'),'heart'],
-      ['report',L('تقريري','My report'),L('مجاني','Free'),'doc'],
-      ['codes',L('أكواد المتابعة','Follow-up codes'),L('لصاحبة التطبيق','For the owner'),'check'],
-      ['admin',L('لوحة المتابعة','Dashboard'),L('بروفايلات وأعلام','Profiles & flags'),'doc'],
-      ['telehealth',L('استشارات عن بعد','Telehealth'),L('قريبًا','Coming soon'),'heart'],
-      ['community',L('المجتمع','Community'),L('قريبًا','Coming soon'),'more'],
-      ['profile',L('حسابي','Profile'),L('إعدادات','Settings'),'profile']];
-    return `${pageHead(L('المزيد','More'), L('كل الأقسام في مكان واحد.','Every section in one place.'))}
-      <div class="tiles">${items.map(([to,title,sub,ic])=>`<div class="tile" data-act="nav" data-to="${to}"><div class="ic">${icon(ic)}</div><b>${title}</b><small>${sub}</small></div>`).join('')}</div>`;
+    const flat = MENU.flatMap(([g,gen,items]) => items.map(it => ({g,gen,it})));
+    const q = MQ.trim().toLowerCase();
+    const hits = q ? flat.filter(x => (x.it[1]+' '+x.it[2]).toLowerCase().includes(q)) : null;
+    const itemHtml = (it) => {
+      const [to,label,sub,ic,tone] = it;
+      return `<div class="menu-item tone-${tone}" data-act="nav" data-to="${to}">
+        <div class="mi">${icon(ic)}</div><div><b>${label}</b><small>${sub}</small></div><div class="chev">›</div></div>`;
+    };
+    return `${pageHead(L('القايمة','Menu'), L('كل الأقسام والأدوات في مكان واحد.','Every section and tool in one place.'))}
+      <div class="field menu-search"><input id="menuSearch" value="${esc(MQ)}" placeholder="${L('دوّري على قسم أو أداة…','Search a section or tool…')}" data-act="menuSearch"></div>
+      ${hits ? `<div class="menu-group"><h3>${L('نتيجة البحث','Results')}</h3>${hits.map(x=>itemHtml(x.it)).join('') || `<div class="empty">${L('مفيش نتيجة — جرّبي كلمة تانية.','No match — try another word.')}</div>`}</div>`
+        : MENU.map(([g,gen,items]) => `<div class="menu-group"><h3>${L(g,gen)}</h3>${items.map(itemHtml).join('')}</div>`).join('')}`;
   }
 
   /* ---------- on-demand data packs ---------- */
@@ -263,6 +293,8 @@
     const meta = document.querySelector('meta[name=theme-color]');
     if (meta){ const bg = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim(); if (bg) meta.setAttribute('content', bg); }
   };
+  window.Actions = window.Actions || {};
+  window.Actions.menuSearch = function(el){ MQ = el.value; render(); const i=document.getElementById('menuSearch'); if(i){ i.focus(); i.setSelectionRange(i.value.length,i.value.length); } };
   window.go = function(hash){ location.hash = hash; };
   window.render = function(){
     if (!Nova.state.onboarded){ renderOnboarding(); return; }

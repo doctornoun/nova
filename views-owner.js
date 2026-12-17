@@ -3,49 +3,54 @@
   const P = () => Nova.profile();
 
   /* ---------------- Follow-up plans ---------------- */
+  const PRICES = { month:250, monthBefore:350, quarter:650, gulf:49, iraq:25000, usdNote:true };
+  const fmt = (n) => num(n);
+
   window.Views.plans = function(){
     const p = P();
-    const includes = [
-      L('خطة أكل مخصوصة لحالتك (سمنة، نحافة، تكيس، مقاومة أنسولين، غدة)','A meal plan built for your case (weight loss, weight gain, PCOS, insulin resistance, thyroid)'),
-      L('مراجعة الوزن والمحيط كل أسبوع وتعديل الخطة على النتايج','Weekly weight and waist review, with the plan adjusted to results'),
-      L('أسئلة على واتساب طول الشهر','Questions on WhatsApp through the month'),
-      L('متابعة يومية جوه التطبيق: مية، نوم، أكل، حركة','Daily tracking inside the app: water, sleep, food, movement'),
-      L('كود دخول لقسم المتابعة بعد ما تشتركي','An access code to the members area after you subscribe')
+    const tiers = [
+      {id:'free', tone:'assistant', name:L('مجاني','Free'), price:L('٠ جنيه','0 EGP'), note:L('كل التتبع والأدوات والمقالات','All tracking, tools and articles'),
+       items:[L('تسجيل أكل وقياسات ونوم ومية','Food, measurements, sleep and water'),L('برامج تمارين ومكتبة كاملة','Workout programs and the full library'),L('٤٠ مقال تثقيفي والأدوات كلها','40 education articles and every tool'),L('تقرير مجاني ومساعد محلي','A free report and the local assistant')]},
+      {id:'month', tone:'plans', name:L('متابعة شهرية','Monthly follow-up'), price:fmt(PRICES.month)+' '+L('جنيه','EGP'), before:fmt(PRICES.monthBefore)+' '+L('جنيه','EGP'), note:L('شهر كامل مع د. أمنية','A full month with Dr. Omnia'),
+       items:[L('خطة أكل مخصوصة لحالتك','A meal plan built for your case'),L('مراجعة وزن ومحيط كل أسبوع','Weekly weight and waist review'),L('أسئلة على واتساب طول الشهر','Questions on WhatsApp all month'),L('كود يفتح قسم «متابعتي»','A code that opens the “My follow-up” area')]},
+      {id:'quarter', tone:'report', name:L('متابعة ٣ شهور','3-month follow-up'), price:fmt(PRICES.quarter)+' '+L('جنيه','EGP'), note:L('أوفر من الشهري','Better value than monthly'),
+       items:[L('كل اللي في الشهري','Everything in the monthly plan'),L('مراجعة أسبوعية موسّعة','An extended weekly review'),L('تعديل الخطة مع كل مرحلة','The plan adjusted at every stage'),L('متابعة أطول = نتايج أوضح','A longer run for a clearer picture')]}
     ];
-    return `${pageHead(L('خطط المتابعة','Follow-up plans'), L('متابعة تغذية شهر كامل مع د. أمنية.','A full month of nutrition follow-up with Dr. Omnia.'))}
-      <div class="card grad">
-        <div class="row between"><div>
-          <div class="small">${L('متابعة شهر','One month')}</div>
-          <div style="font-size:2.1rem;font-weight:800;letter-spacing:-.02em">${num(250)} <span style="font-size:1rem">${L('جنيه','EGP')}</span>
-            <span style="font-size:.9rem;color:var(--silver-dim);text-decoration:line-through;font-weight:600">${num(350)}</span></div>
-          <div class="small">${L('بدل ٣٥٠ جنيه — عرض الشتا','Instead of 350 EGP — winter offer')}</div>
-        </div><span class="pill ok">${L('متاح دلوقتي','Available now')}</span></div>
-        <hr class="sep">
-        <h3>${L('إيه اللي بتشمله؟','What is included?')}</h3>
-        <ul class="prose" style="padding-inline-start:20px">${includes.map(i=>`<li>${esc(i)}</li>`).join('')}</ul>
+    return `${pageHead(L('خطط المتابعة','Follow-up plans'), L('مجاني للاستخدام، والمدفوع للمتابعة الشخصية.','Free to use; the paid part is personal follow-up.'))}
+      <div class="grid g3" style="margin-bottom:14px">
+        ${tiers.map(t=>`<div class="card tone-${t.tone}" style="margin-bottom:10px">
+          <div class="row between"><b>${t.name}</b><span class="pill info">${t.note}</span></div>
+          <div style="font-size:1.5rem;font-weight:800;margin:8px 0 2px">${t.price}
+            ${t.before? `<span style="font-size:.85rem;color:var(--text-dim);text-decoration:line-through;font-weight:600">${t.before}</span>`:''}</div>
+          <ul class="prose" style="padding-inline-start:18px;margin:6px 0 0;font-size:.86rem">${t.items.map(i=>`<li>${esc(i)}</li>`).join('')}</ul>
+          ${t.id==='free'? `<div class="row" style="margin-top:10px"><span class="pill ok">${L('متاح دلوقتي','Available now')}</span></div>`
+            : `<a class="btn primary block" style="margin-top:10px" href="${waLink(L('مرحبًا د. أمنية، عايزة أشترك في ','Hello Dr. Omnia, I would like to subscribe to ')+t.name+L('. كودي: ','. My code: ')+refCode(p))}" target="_blank" rel="noopener">${icon('wa')} ${L('احجزي','Book')}</a>`}
+        </div>`).join('')}
       </div>
-      <div class="card" style="margin-top:12px">
-        <h3>${L('إزاي تشتركي؟','How to subscribe')}</h3>
-        <ol class="prose" style="padding-inline-start:20px">
-          <li>${L('اضغطي «احجزي متابعة» — هتفتح رسالة واتساب فيها بياناتك وكودك جاهزة للإرسال.','Tap “Book a follow-up” — a WhatsApp message opens with your details and your code ready to send.')}</li>
-          <li>${L('د. أمنية ترد عليك وتأكد السعر والتفاصيل.','Dr. Omnia replies and confirms the price and details.')}</li>
-          <li>${L('الدفع تحويل فودافون كاش على <b>01008615980</b> — مفيش دفع داخل التطبيق.','Payment is a Vodafone Cash transfer to <b>01008615980</b> — there is no payment inside the app.')}</li>
-          <li>${L('تاخدي كود الدخول لقسم المتابعة، وتكملي من التطبيق.','You receive the members-area access code and continue in the app.')}</li>
-        </ol>
-        <div class="notice info" style="margin-top:10px">${L('التطبيق نفسه مجاني بالكامل ومفيش جواه بوابة دفع. الحجز والتحصيل على واتساب وفودافون كاش.','The app itself is completely free and has no payment gateway inside. Booking and payment happen on WhatsApp and Vodafone Cash.')}</div>
-        <div class="btn-row" style="margin-top:14px">
-          <a class="btn primary block" href="${waLink(bookingMessage())}" target="_blank" rel="noopener">${icon('wa')} ${L('احجزي متابعة على واتساب','Book a follow-up on WhatsApp')}</a>
+
+      <div class="card">
+        <h3>${L('الدفع','Payment')}</h3>
+        <p class="small">${L('مفيش دفع جوه التطبيق. التحصيل على واتساب أو التحويل، وبعد ما تتأكد د. أمنية بتبعت كود المتابعة.','There is no payment inside the app. Payment is on WhatsApp or by transfer, and once Dr. Omnia confirms, she sends the follow-up code.')}</p>
+        <div class="list" style="margin-top:10px">
+          <div class="item"><div class="grow"><b>${L('فودافون كاش','Vodafone Cash')}</b><small>01008615980</small></div></div>
+          <div class="item"><div class="grow"><b>${L('إنستاباي','InstaPay')}</b><small>${L('هيتم إضافة الرقم — استخدمي فودافون كاش لحد ساعتها','Number coming soon — use Vodafone Cash until then')}</small></div></div>
         </div>
-        <p class="small" style="margin-top:8px">${L('رقم الحجز: 01060713242','Booking number: 01060713242')}</p>
+        <p class="small" style="margin-top:8px">${L('إنستاباي للتحويلات داخل مصر بس.','InstaPay is for transfers inside Egypt only.')}</p>
       </div>
+
+      <div class="card" style="margin-top:12px">
+        <h3>${L('للعملاء بره مصر','For clients outside Egypt')}</h3>
+        <div class="notice warn">${L('التحصيل الدولي قيد التفعيل. لحد ما تظبط الطريقة، كلمي د. أمنية على واتساب ونحدد سوا.','International collection is being activated. Until it is set up, message Dr. Omnia on WhatsApp and we will arrange it together.')}</div>
+        <p class="small" style="margin-top:8px">${L('الأسعار التقديرية: الخليج ٤٩ ر.س (~١٣ دولار)، العراق ٢٥٠٠٠ د.ع. التحويل تقديري وبيتأكد وقت الحجز.','Indicative prices: Gulf 49 SAR (~$13), Iraq 25,000 IQD. Conversion is an estimate and is confirmed at booking.')}</p>
+      </div>
+
       <div class="card" style="margin-top:12px">
         <h3>${L('كودك','Your code')}</h3>
-        <p class="small">${L('كل واحدة بتدخل من التطبيق بيطلع لها كود. ابعتي الكود في رسالة الواتساب، وبيتسجل عند د. أمنية مع طلبك.','Everyone who opens the app gets a code. Send it in the WhatsApp message and it is recorded with your request.')}</p>
-        <div class="row between" style="margin-top:8px"><code style="font-size:1.2rem;font-weight:800;color:var(--turquoise)">${esc(refCode(p))}</code>
+        <div class="row between" style="margin-top:8px"><code style="font-size:1.2rem;font-weight:800;color:var(--accent-strong)">${esc(refCode(p))}</code>
         <button class="btn sm" data-act="copyCode">${L('نسخ','Copy')}</button></div>
-        <p class="small" style="margin-top:8px">${L('الكود بيوصل لد. أمنية مع الرسالة، وهي اللي بتحدد الخصم وقت الحجز. مفيش خصم بيتطبق أوتوماتيك جوه التطبيق.','The code travels with your message; Dr. Omnia decides the discount at booking. No discount is applied automatically in the app.')}</p>
+        <p class="small" style="margin-top:8px">${L('الكود بيمشي مع رسالة الواتساب، ود. أمنية بتحدد الخصم وقت الحجز.','The code travels with the WhatsApp message; Dr. Omnia decides the discount at booking.')}</p>
       </div>
-      <div class="notice warn" style="margin-top:12px">${L('المتابعة مش علاج طبي ومش بديل عن دكتور. لو عندك حالة تحتاج دواء أو تحاليل، لازم طبيب.','Follow-up is not medical treatment and not a substitute for a doctor. A condition needing medicine or tests needs a physician.')}</div>`;
+      <div class="notice warn" style="margin-top:12px">${L('المتابعة مش علاج طبي ومش بديل عن دكتور.','Follow-up is not medical treatment and not a substitute for a doctor.')}</div>`;
   };
 
   function bookingMessage(){
