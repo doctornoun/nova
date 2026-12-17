@@ -30,12 +30,7 @@
 
       <div class="card">
         <h3>${L('الدفع','Payment')}</h3>
-        <p class="small">${L('مفيش دفع جوه التطبيق. التحصيل على واتساب أو التحويل، وبعد ما تتأكد د. أمنية بتبعت كود المتابعة.','There is no payment inside the app. Payment is on WhatsApp or by transfer, and once Dr. Omnia confirms, she sends the follow-up code.')}</p>
-        <div class="list" style="margin-top:10px">
-          <div class="item"><div class="grow"><b>${L('فودافون كاش','Vodafone Cash')}</b><small>01008615980</small></div></div>
-          <div class="item"><div class="grow"><b>${L('إنستاباي','InstaPay')}</b><small>${L('هيتم إضافة الرقم — استخدمي فودافون كاش لحد ساعتها','Number coming soon — use Vodafone Cash until then')}</small></div></div>
-        </div>
-        <p class="small" style="margin-top:8px">${L('إنستاباي للتحويلات داخل مصر بس.','InstaPay is for transfers inside Egypt only.')}</p>
+        <p class="small">${L('مفيش دفع جوه التطبيق. بعد ما تضغطي «احجزي»، رسالة واتساب بتفتح وفيها طريقة الدفع والأرقام — والتحويل بيتأكد مع د. أمنية.','There is no payment inside the app. After you tap “Book”, a WhatsApp message opens with the payment method and numbers — the transfer is confirmed with Dr. Omnia.')}</p>
       </div>
 
       <div class="card" style="margin-top:12px">
@@ -62,6 +57,7 @@
     if (b) lines.push(L('مؤشر كتلة الجسم: ','BMI: ')+num(b));
     if (p && p.goals && p.goals.length) lines.push(L('هدفي: ','My goal: ')+(p.goals[0]==='lose'?L('خسارة وزن','lose weight'):p.goals[0]==='gain'?L('زيادة وزن','gain weight'):p.goals[0]==='muscle'?L('بناء عضل','build muscle'):L('الحفاظ على الوزن','maintain')));
     lines.push(L('محتاجة أعرف تفاصيل المتابعة والدفع.','I would like the details of the follow-up and payment.'));
+
     return lines.join('\n');
   }
 
@@ -112,7 +108,23 @@
   };
 
   /* ---------------- Owner: codes ---------------- */
+  function ownerGate(what){
+    const st = Nova.state;
+    if (st.adminUnlocked) return null;
+    return `${pageHead(L('قسم صاحبة التطبيق','Owner only'), L('الشاشة دي مش للعميلات.','This screen is not for clients.'))}
+      <div class="card">
+        ${st.adminPin? `<p class="small">${L('ادخلي كود الإدارة.','Enter the admin code.')}</p>
+        <form data-act="unlockAdmin"><div class="field"><input name="pin" type="password" inputmode="numeric" maxlength="6" required placeholder="••••"></div>
+        <button class="btn primary" type="submit">${L('دخول','Unlock')}</button></form>`
+        : `<p class="small">${L('أول مرة: حددي كود إدارة (٤–٦ أرقام) بيتحفظ على الجهاز ده.','First time: set an admin code (4–6 digits). It is saved on this device.')}</p>
+        <form data-act="setAdminPin"><div class="field"><input name="pin" type="password" inputmode="numeric" maxlength="6" required placeholder="••••"></div>
+        <button class="btn primary" type="submit">${L('حفظ الكود','Save code')}</button></form>`}
+        <div class="notice info" style="margin-top:10px">${L('حماية بسيطة على الجهاز — أي حد يعرف الكود ويقعد على الجهاز ده يقدر يفتح.','Simple on-device protection — anyone who knows the code and has this device can open it.')}</div>
+      </div>`;
+  }
+
   window.Views.codes = function(){
+    const gated = ownerGate(); if (gated) return gated;
     const rows = Nova.state.profiles.map(p=>{
       const w = (p.data.weights||[]).slice(-1)[0];
       return `<div class="item"><div class="grow"><b>${esc(p.name||L('بدون اسم','No name'))}</b>
@@ -172,7 +184,8 @@
         <h3>${L('عن التطبيق','About')}</h3>
         <p class="small">${L('Novia — نسخة مجانية بالكامل، بيانات محلية، بدون أي دفع إلكتروني. المحتوى تعليمي ومش تشخيص أو وصفة.','Novia — a completely free build with local data and no online payment. Content is educational, not a diagnosis or prescription.')}</p>
         <p class="small" style="margin-top:6px;opacity:.85">${L('التطبيق ده مستقل عن موقع Be Fit Nova Wellness (befit-habits-eg.github.io/nova-wellness-omnia) — الاتنين لنفس الشخص، وكل واحد ليه غرضه: ده منظومة صحية، وده موقع الكورسات والمتابعة.','This app is separate from the Be Fit Nova Wellness site (befit-habits-eg.github.io/nova-wellness-omnia). Both belong to the same person and serve different purposes: this one is a health system, that one is the courses and follow-up site.')}</p>
-        <div class="row" style="margin-top:8px"><button class="btn sm" data-act="nav" data-to="plans">${L('خطط المتابعة','Follow-up plans')}</button></div>
+        <div class="row" style="margin-top:8px"><button class="btn sm" data-act="nav" data-to="plans">${L('خطط المتابعة','Follow-up plans')}</button>
+          <button class="btn sm ghost" data-act="nav" data-to="admin">${L('إدارة (لصاحبة التطبيق)','Admin (owner)')}</button></div>
       </div>`;
   };
 
@@ -196,6 +209,7 @@
 
   /* ---------------- Admin / professional dashboard ---------------- */
   window.Views.admin = function(){
+    const gated = ownerGate(); if (gated) return gated;
     const profiles = Nova.state.profiles;
     const cards = profiles.map(p=>{
       const w = (p.data.weights||[]).slice(-1)[0];
@@ -233,6 +247,17 @@
   };
 
   Object.assign(window.Actions, {
+    setAdminPin(form){
+      const pin = (form.pin.value||'').trim();
+      if (!/^[0-9]{4,6}$/.test(pin)) return toast(L('الكود لازم ٤–٦ أرقام','The code must be 4–6 digits'));
+      Nova.state.adminPin = pin; Nova.state.adminUnlocked = true; Nova.save();
+      toast(L('اتحفظ — القسم اتفتح','Saved — unlocked')); render();
+    },
+    unlockAdmin(form){
+      if ((form.pin.value||'').trim() !== Nova.state.adminPin) return toast(L('الكود غلط','Wrong code'));
+      Nova.state.adminUnlocked = true; Nova.save(); render();
+    },
+    lockAdmin(){ Nova.state.adminUnlocked = false; Nova.save(); toast(L('اتقفل','Locked')); render(); },
     print(){ window.print(); },
     copyCode(){ copyText(refCode(P())); },
     copyText(t){ copyText(t); },

@@ -139,7 +139,6 @@
       <div class="brand">${brandMark()}<div>Novia<span class="sub">${L('صحتك على طريقتك','YOUR HEALTH, YOUR WAY')}</span></div></div>
       ${NAV.map(([r,label,ic])=>`<a href="#/${r}" class="${active===r?'active':''}">${icon(ic)}<span>${label}</span></a>`).join('')}
       <a href="#/plans" class="${active==='plans'?'active':''}">${icon('heart')}<span>${L('خطط المتابعة','Follow-up plans')}</span></a>
-      <a href="#/admin" class="${active==='admin'?'active':''}">${icon('doc')}<span>${L('لوحة المتابعة','Dashboard')}</span></a>
       <div class="navfoot">${L('نسخة مجانية · البيانات على جهازك · مفيش دفع داخل التطبيق','Free build · data on your device · no in-app payment')}</div>
     </aside>`;
   }
@@ -235,9 +234,7 @@
       ['assistant','المساعد','أسئلة وأجوبة محلية','assistant','assistant']
     ]],
     ['المتابعة','Follow-up',[
-      ['plans','خطط المتابعة','٢٥٠ و٦٥٠ جنيه','heart','plans'],
-      ['codes','أكواد المتابعة','لصاحبة التطبيق','check','plans'],
-      ['admin','لوحة المتابعة','بروفايلات وأعلام وسجل','doc','report']
+      ['plans','خطط المتابعة','٢٥٠ و٦٥٠ جنيه','heart','plans']
     ]],
     ['حسابي','Account',[
       ['profile','حسابي','الثيم واللغة والبيانات','profile','assistant']
