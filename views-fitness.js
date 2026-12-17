@@ -15,6 +15,10 @@
     </div>`).join('') + `<div class="notice warn">${L('قبل ما تبدأي: لو عندك ألم في الصدر، ضيق نفس، دوخة، أو حمل، أو عملية حديثة — استشيري دكتور الأول. سخّني ٥ دقايق قبل أي تمرين.','Before you start: with chest pain, breathlessness, dizziness, pregnancy or recent surgery, check with a doctor first. Warm up for five minutes before any session.')}</div>`;
   }
 
+  function yt(name){
+    return 'https://www.youtube.com/results?search_query=' + encodeURIComponent(name + ' تمرين طريقة');
+  }
+
   function library(){
     const list = NOVA_EX.filter(e=>(FG==='all'||e.g===FG) && (FL==='all'||e.l===FL));
     return `<div class="card" style="margin-bottom:12px">
@@ -25,7 +29,8 @@
       <div class="row between"><b>${esc(L(e.ar,e.en))}</b><span class="pill mute">${e.place==='home'?L('بيت','Home'):e.place==='gym'?L('جيم','Gym'):L('الاتنين','Both')}</span></div>
       <div class="small" style="margin:4px 0 8px">${num(e.sets)} ${L('مجموعات','sets')} × ${esc(e.reps)}</div>
       <p class="small" style="color:var(--silver)">${esc(L(e.howAr,e.howEn))}</p>
-      <button class="btn sm" data-act="logEx" data-id="${e.id}">${L('سجّلي مجموعات','Log sets')}</button>
+      <div class="row" style="gap:8px"><button class="btn sm" data-act="logEx" data-id="${e.id}">${L('سجّلي مجموعات','Log sets')}</button>
+        <a class="btn sm ghost" href="${yt(L(e.ar,e.en))}" target="_blank" rel="noopener">${L('شاهدي الطريقة','Watch')}</a></div>
     </div>`).join('') || `<div class="empty">${L('مفيش تمارين بالفلتر ده','No exercises match')}</div>`}</div>`;
   }
 
@@ -92,6 +97,7 @@
     logEx(id){
       const e = exById(id) || {ar:id, en:id, sets:3, reps:'10', howAr:'', howEn:''};
       openModal(`<h3>${esc(L(e.ar,e.en))}</h3><p class="small">${esc(L(e.howAr,e.howEn))}</p>
+        <p class="small" style="margin:-4px 0 10px"><a href="${yt(L(e.ar,e.en))}" target="_blank" rel="noopener">${L('شاهدي الطريقة على يوتيوب','Watch how it is done on YouTube')}</a> — ${L('بحث على يوتيوب، مش فيديو متحقق منه.','a YouTube search, not a verified video.')}</p>
         <form data-act="saveWorkout"><input type="hidden" name="exId" value="${id}">
           <div class="field"><label>${L('عدد المجموعات','Sets')}</label><input name="sets" type="number" min="1" max="10" value="${e.sets||3}"></div>
           <div class="field"><label>${L('التكرارات في كل مجموعة','Reps per set')}</label><input name="reps" type="number" min="1" max="100" value="10"></div>
