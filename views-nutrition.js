@@ -68,7 +68,7 @@
       <div class="field"><input id="foodSearch" value="${esc(Q)}" placeholder="${L('دوّري على أكل… (فول، رز، فراخ)','Search food… (ful, rice, chicken)')}" data-act="foodSearch"></div>
       <div class="chips" style="margin-bottom:10px">${CATS.map(([k,v])=>`<button class="chip ${FC===k?'on':''}" data-act="fCat" data-k="${k}">${v}</button>`).join('')}</div>
       <div class="list">
-        ${list.map(x=>`<div class="item"><div class="grow"><b>${esc(L(x.f.ar,x.f.en))}</b>
+        ${list.map(x=>`<div class="item"><div class="thumb tone-${catTone(x.f.cat)}">${foodIcon(x.f.cat)}</div><div class="grow"><b>${esc(L(x.f.ar,x.f.en))}</b>
           <small>${esc(L(x.f.uAr,x.f.uEn))}${x.f.g? ' · '+num(x.f.g)+' '+L('جم','g'):''} · ${num(x.f.kcal)} ${L('سعرة','kcal')} · ${L('بروتين','P')} ${num(x.f.p)}g · ${L('ألياف','Fibre')} ${num(x.f.fib)}g${x.f.na!=null? ' · '+L('صوديوم','Na')+' '+num(x.f.na)+'mg':''}</small></div>
           <button class="btn sm primary" data-act="pickFood" data-i="${x.i}">${L('إضافة','Add')}</button></div>`).join('') || `<div class="empty">${L('مفيش نتيجة — جرّبي كلمة تانية أو سجّلي يدوي.','No match — try another word or add it manually.')}</div>`}
       </div>

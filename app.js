@@ -121,6 +121,45 @@
     </svg>`;
   };
 
+
+  const FOOD_ICONS = {
+    legumes:'M6 12c0-3 2.5-5 6-5s6 2 6 5-2.5 5-6 5-6-2-6-5z',
+    grains_bread:'M5 10c0-2 2-4 7-4s7 2 7 4v6a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z',
+    vegetables:'M5 20c0-7 5-13 14-15 0 8-6 14-14 15z',
+    protein:'M4 12c3-4 8-4 11 0-3 4-8 4-11 0zM15 12h5',
+    dairy:'M8 4h8l-1 5v11H9V9z',
+    fruits:'M12 8c-3 0-5 2-5 5s2 6 5 6 5-3 5-6-2-5-5-5zM12 8V5',
+    nuts_fats:'M12 5c3 0 5 3 5 7s-2 7-5 7-5-3-5-7 2-7 5-7z',
+    sweets:'M6 12h12v6H6zM9 12V8h6v4',
+    drinks:'M7 5h10l-1 14H8z',
+    street_food:'M4 9h16l-2 10H6zM4 9l2-4h12l2 4',
+    soups:'M4 12h16a8 8 0 0 1-16 0zM8 7h8'
+  };
+  window.foodIcon = function(cat){
+    const d = FOOD_ICONS[cat] || FOOD_ICONS.legumes;
+    return `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+  };
+  window.catTone = function(cat){
+    return ({legumes:'nutrition', grains_bread:'tools', vegetables:'nutrition', protein:'health', dairy:'assistant',
+      fruits:'edu', nuts_fats:'tools', sweets:'plans', drinks:'assistant', street_food:'market', soups:'fitness'})[cat] || 'nutrition';
+  };
+  window.animateNumbers = function(){
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    document.querySelectorAll('[data-count]').forEach(el => {
+      const target = parseFloat(el.getAttribute('data-count'));
+      if (isNaN(target)) return;
+      const suffix = el.getAttribute('data-suffix') || '';
+      const dur = 520; const t0 = performance.now();
+      const step = (t) => {
+        const k = Math.min(1, (t - t0) / dur);
+        const v = Math.round(target * (1 - Math.pow(1 - k, 3)));
+        el.textContent = num(v) + suffix;
+        if (k < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    });
+  };
+
   /* ---------- navigation ---------- */
   const NAV = [
     ['home', L('الرئيسية','Home'), 'home'],
@@ -316,6 +355,7 @@
         ${navMobile(active)}
       </div></div>`;
     app.hidden = false;
+    if (window.animateNumbers) animateNumbers();
     if (window.__restoreScroll){ window.scrollTo(0, window.__restoreScroll); window.__restoreScroll = 0; }
   };
 
