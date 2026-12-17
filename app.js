@@ -1,7 +1,7 @@
 /* NOVA WELLNESS — app core: helpers, router, shell, home */
 (function(){
   const WA = '201060713242';
-  window.CONTACT = {wa:WA, local:'01060713242', vodafone:'01008615980'};
+  window.CONTACT = {wa:WA, local:'01060713242'};
   window.waLink = (text) => 'https://wa.me/'+WA+'?text='+encodeURIComponent(text||'');
   window.esc = (s) => String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 

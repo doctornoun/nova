@@ -20,7 +20,7 @@
   function body(){
     switch(OB.step){
       case 0: return `${hero()}
-        <div class="notice info">${L('تطبيق مجاني بالكامل، شغال أوفلاين، وكل بياناتك بتتخزن على جهازك انتي — مش على سيرفر.','Completely free, works offline, and all your data stays on your own device — not on a server.')}</div>`;
+        <div class="notice info">${L('تطبيق مجاني بالكامل وشغال أوفلاين. بياناتك (قياساتك وتعاليلك وأكلك) بتتخزن على جهازك ومش على سيرفر. الحاجة الوحيدة اللي بتتبعت هي اللي بتكتبيها بنفسك في فورم الحجز، وبموافقتك.','Completely free and works offline. Your data (measurements, labs, food) stays on your device, not on a server. The only thing ever sent is what you type yourself in the booking form, with your consent.')}</div>`;
       case 1: return `<h2>${L('مين اللي هيستخدم التطبيق؟','Who is using the app?')}</h2>
         <p class="small">${L('كل الحسابات محلية على الجهاز ده — مفيش تسجيل أونلاين.','Every account here is local to this device — no online sign-up.')}</p>
         ${TYPES().map(([k,t,s,ic])=>`<div class="choice ${OB.role===k?'on':''}" data-act="obType" data-k="${k}"><div class="ic">${icon(ic)}</div><div><b>${t}</b><small>${s}</small></div><div class="mark"></div></div>`).join('')}`;

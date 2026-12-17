@@ -16,7 +16,7 @@
       {id:'quarter', tone:'report', name:L('متابعة ٣ شهور','3-month follow-up'), price:fmt(PRICES.quarter)+' '+L('جنيه','EGP'), note:L('أوفر من الشهري','Better value than monthly'),
        items:[L('كل اللي في الشهري','Everything in the monthly plan'),L('مراجعة أسبوعية موسّعة','An extended weekly review'),L('تعديل الخطة مع كل مرحلة','The plan adjusted at every stage'),L('متابعة أطول = نتايج أوضح','A longer run for a clearer picture')]}
     ];
-    return `${pageHead(L('خطط المتابعة','Follow-up plans'), L('مجاني للاستخدام، والمدفوع للمتابعة الشخصية.','Free to use; the paid part is personal follow-up.'))}
+    return `${pageHead(L('خطط المتابعة','Follow-up plans'), L('مجاني للاستخدام، والمتابعة بتتفعّل بكود من صاحبة التطبيق.','Free to use; follow-up is activated with a code from the app owner.'))}
       <div class="grid g3" style="margin-bottom:14px">
         ${tiers.map(t=>`<div class="card tone-${t.tone}" style="margin-bottom:10px">
           <div class="row between"><b>${t.name}</b><span class="pill info">${t.note}</span></div>
@@ -111,7 +111,7 @@
   function ownerGate(what){
     const st = Nova.state;
     if (st.adminUnlocked) return null;
-    return `${pageHead(L('قسم صاحبة التطبيق','Owner only'), L('الشاشة دي مش للعميلات.','This screen is not for clients.'))}
+    return `${pageHead(L('إعدادات صاحبة التطبيق على هذا الجهاز','Owner settings on this device'), L('الشاشة دي مش للعميلات، ومفيش فيها أي بيانات سيرفر.','Not for clients, and there is nothing here from a server.'))}
       <div class="card">
         ${st.adminPin? `<p class="small">${L('ادخلي كود الإدارة.','Enter the admin code.')}</p>
         <form data-act="unlockAdmin"><div class="field"><input name="pin" type="password" inputmode="numeric" maxlength="6" required placeholder="••••"></div>
@@ -119,7 +119,7 @@
         : `<p class="small">${L('أول مرة: حددي كود إدارة (٤–٦ أرقام) بيتحفظ على الجهاز ده.','First time: set an admin code (4–6 digits). It is saved on this device.')}</p>
         <form data-act="setAdminPin"><div class="field"><input name="pin" type="password" inputmode="numeric" maxlength="6" required placeholder="••••"></div>
         <button class="btn primary" type="submit">${L('حفظ الكود','Save code')}</button></form>`}
-        <div class="notice info" style="margin-top:10px">${L('حماية بسيطة على الجهاز — أي حد يعرف الكود ويقعد على الجهاز ده يقدر يفتح.','Simple on-device protection — anyone who knows the code and has this device can open it.')}</div>
+        <div class="notice info" style="margin-top:10px">${L('ده كود على الجهاز مش حساب مالك. أي حد بيفتح التطبيق على جهاز جديد بيبدأ من الأول، ومفيش أي بيانات بتنتقل بين الأجهزة.','This is a device code, not an owner account. Anyone opening the app on a new device starts fresh, and nothing moves between devices.')}</div>
       </div>`;
   }
 
@@ -220,9 +220,8 @@
           <div class="small">${roleLabel(p.role)} · ${esc(refCode(p))} · ${dstr(p.createdAt)}</div></div>
           <div class="row"><button class="btn sm" data-act="switchProfile" data-id="${p.id}">${L('فتح','Open')}</button></div></div>
         <div class="row wrap" style="margin-top:10px;gap:6px">
-          <span class="pill ${b && b>=30?'warn':'mute'}">BMI ${b? num(b):'—'}</span>
-          <span class="pill ${bp && (bp.sys>=140||bp.dia>=90)?'bad':'mute'}">${L('ضغط','BP')} ${bp? num(bp.sys)+'/'+num(bp.dia):'—'}</span>
-          <span class="pill mute">${L('أكل','Food')} ${num(Math.round((p.data.meals[dayKey()]||[]).reduce((a,m)=>a+m.kcal,0)))}</span>
+          <span class="pill mute">${L('آخر نشاط','Last activity')} ${p.data.weights.length? dstr(p.data.weights[p.data.weights.length-1].ts) : L('مفيش','none')}</span>
+          <span class="pill mute">${L('أكل مسجل','Meals logged')} ${num(Object.keys(p.data.meals||{}).length)} ${L('يوم','days')}</span>
           <span class="pill mute">${L('تمارين','Sessions')} ${num((p.data.workouts||[]).length)}</span>
         </div>
       </div>`;
@@ -237,13 +236,13 @@
         ${statCard(L('جلسات مسجلة','Sessions'), num((P().data.workouts||[]).length), '', 'ok')}
         ${statCard(L('أكواد','Codes'), num(profiles.length), L('جاهزة للإرسال','ready to send'), 'mute')}
       </div>
-      <div class="card"><div class="row between"><h3>${L('تقرير البروفايل المفتوح','Report for the open profile')}</h3>
+      <div class="card"><div class="row between"><h3>${L('ملخص البروفايل المفتوح','Summary for the open profile')}</h3>
         <div class="row"><button class="btn sm" data-act="nav" data-to="report">${L('فتح التقرير','Open report')}</button></div></div>
         <p class="small">${L('التقرير بيطلع من تسجيلات البروفايل المفتوح، وبيتطبع من المتصفح كـ PDF.','The report is built from the open profile’s entries and prints from the browser as a PDF.')}</p></div>
       <div class="section-head"><h2>${L('البروفايلات','Profiles')}</h2></div>${cards}
       <div class="card"><div class="row between"><h3>${L('سجل النشاط','Audit log')}</h3><span class="small">${L('آخر ٢٠','last 20')}</span></div>
         <div class="list" style="margin-top:10px">${audit}</div></div>
-      <div class="notice info" style="margin-top:12px">${L('الأدوار هنا محلية: أي حد على الجهاز ده يقدر يفتح أي بروفايل. الحماية الحقيقية محتاجة سيرفر وتسجيل دخول — ودي مش موجودة في النسخة المجانية.','Roles here are local: anyone on this device can open any profile. Real protection needs a server and sign-in — not part of this free build.')}</div>`;
+      <div class="notice info" style="margin-top:12px">${L('كل حاجة هنا محلية على الجهاز ده. مفيش سجلات مرضى ولا بيانات طبية بتتخزن لأي حد غير صاحبة الجهاز، ومفيش أي مزامنة بين الأجهزة.','Everything here is local to this device. There are no patient records or medical files beyond what the device owner entered, and nothing syncs between devices.')}</div>`;
   };
 
   Object.assign(window.Actions, {

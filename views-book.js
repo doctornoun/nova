@@ -10,7 +10,7 @@
     const w = Nova.latestWeight();
     return `${pageHead(L('احجزي متابعة','Book a follow-up'), L('املاكي البيانات مرة واحدة، والرسالة بتوصل لد. أمنية جاهزة.','Fill this once; the message reaches Dr. Omnia ready to read.'))}
       <form class="card" data-act="bookSubmit">
-        <div class="field"><label>${L('الاسم','Name')}</label><input name="name" required minlength="2" maxlength="40" value="${esc(p.name||'')}"></div>
+        <div class="field"><label>${L('الاسم','Name')}</label><input name="fullname" required minlength="2" maxlength="40" value="${esc(p.name||'')}"></div>
         <div class="grid g2">
           <div class="field"><label>${L('السن','Age')}</label><input name="age" type="number" min="12" max="90" required value="${p.birthYear? (new Date().getFullYear()-p.birthYear):''}"></div>
           <div class="field"><label>${L('الوزن (كجم)','Weight (kg)')}</label><input name="weight" type="number" min="25" max="300" step="0.1" required value="${w? w.kg:''}"></div>
@@ -22,7 +22,9 @@
           <div class="chips">${CONDS().map(c=>`<button type="button" class="chip" data-act="bookCond" data-k="${c.id}">${esc(c.ar)}</button>`).join('')}</div>
         </div>
         <div class="field"><label>${L('ملاحظات (اختياري)','Notes (optional)')}</label><textarea name="notes" rows="3" maxlength="400" placeholder="${L('مثال: بحب الأكل المصري، ومش بحب السمك','e.g. I eat Egyptian food, I do not like fish')}"></textarea></div>
-        <div class="notice info">${L('مفيش دفع جوه التطبيق. بعد ما تبعتي الرسالة، د. أمنية بترد عليك وتقولك طريقة الدفع والكود.','No payment inside the app. After you send the message, Dr. Omnia replies with the payment method and your code.')}</div>
+        <label class="check" style="margin-top:6px"><input type="checkbox" name="consent" required>
+          <span>${L('أوافق إن البيانات اللي فوق (الاسم والسن والوزن والطول والهدف والخطة والحالات اللي اخترتها والملاحظات) تتبعت على واتساب 01060713242 لد. أمنية. باقي بياناتي على جهازي ومش بتتبعت.','I agree that the details above (name, age, weight, height, goal, plan, any conditions I chose and my notes) are sent on WhatsApp to 01060713242. My other data stays on my device and is not sent.')}</span></label>
+        <div class="notice info" style="margin-top:10px">${L('مفيش دفع جوه التطبيق. بعد ما تبعتي الرسالة، د. أمنية بترد عليك وتقولك طريقة الدفع والكود.','No payment inside the app. After you send the message, Dr. Omnia replies with the payment method and your code.')}</div>
         <button class="btn primary block" style="margin-top:12px" type="submit">${icon('wa')} ${L('ابعتي الحجز على واتساب','Send the booking on WhatsApp')}</button>
         <div class="row" style="margin-top:10px"><button type="button" class="btn sm ghost" data-act="nav" data-to="why">${L('ليه تتابعي معايا؟','Why follow up with me?')}</button></div>
       </form>`;
@@ -50,14 +52,14 @@
   };
 
   Object.assign(window.Actions, {
-    bookCond(el){
-      const k = el.dataset.k;
+    bookCond(k, el){
+      if (!el) el = document.querySelector('[data-act="bookCond"][data-k="'+k+'"]');
       const i = BOOKCONDS.indexOf(k);
       if (i>=0) BOOKCONDS.splice(i,1); else BOOKCONDS.push(k);
       el.classList.toggle('on');
     },
     bookSubmit(form){
-      const name = form.name.value.trim();
+      const name = form.fullname.value.trim();
       const age = +form.age.value, weight = +form.weight.value, height = +form.height.value;
       if (name.length < 2) return toast(L('اكتبي اسمك','Enter your name'));
       if (!age || age < 12 || age > 90) return toast(L('السن لازم يكون بين ١٢ و٩٠','Age should be between 12 and 90'));
@@ -82,9 +84,28 @@
       const notes = form.notes.value.trim();
       if (notes) lines.push(L('ملاحظات: ','Notes: ') + notes);
       lines.push('', L('محتاجة أعرف طريقة الدفع والكود.','I would like the payment method and my code.'));
-      const url = waLink(lines.join('\n'));
-      window.open(url, '_blank', 'noopener');
-      toast(L('الرسالة جاهزة في واتساب','The message is ready in WhatsApp'));
+      if (!form.consent || !form.consent.checked) return toast(L('لازم توافقي على إرسال البيانات الأول','Please agree to sending the details first'));
+      const summary = [
+        [L('الاسم','Name'), name],
+        [L('السن','Age'), num(age)],
+        [L('الوزن','Weight'), num(weight) + L(' كجم',' kg')],
+        [L('الطول','Height'), num(height) + L(' سم',' cm')],
+        [L('الهدف','Goal'), goalLabel],
+        [L('الخطة','Plan'), planLabel]
+      ];
+      if (condNames.length) summary.push([L('الحالات','Conditions'), condNames.join('، ')]);
+      if (notes) summary.push([L('ملاحظات','Notes'), notes]);
+      openModal(`<h3>${L('قبل ما تبعتي — دي البيانات اللي هتتبعت','Before you send — this is what will be sent')}</h3>
+        <div class="notice warn">${L('هيتبعت على واتساب 01060713242: اسمك، سنك، وزنك، طولك، هدفك، الخطة، الحالات اللي اخترتيها، وملاحظاتك. بياناتك التانية على جهازك ومش بتتبعت.','This goes on WhatsApp to 01060713242: your name, age, weight, height, goal, plan, any conditions you chose and your notes. Your other data stays on your device and is not sent.')}</div>
+        <dl class="kv" style="margin-top:10px">${summary.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
+        <div class="row" style="margin-top:14px"><button class="btn primary" id="confirmSend">${icon('wa')} ${L('أيوه، ابعتي على واتساب','Yes, send on WhatsApp')}</button>
+        <button class="btn ghost" data-act="closeModal">${L('لأ، رجعيني','No, take me back')}</button></div>`);
+      const btn = document.getElementById('confirmSend');
+      if (btn) btn.onclick = () => {
+        closeModal();
+        window.open(waLink(lines.join('\n')), '_blank', 'noopener');
+        toast(L('الرسالة جاهزة في واتساب','The message is ready in WhatsApp'));
+      };
     }
   });
 })();
