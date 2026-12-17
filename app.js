@@ -237,6 +237,11 @@
     community:()=>Views.community()
   };
 
+  window.applyTheme = function(t){
+    document.documentElement.dataset.theme = t || 'light';
+    const meta = document.querySelector('meta[name=theme-color]');
+    if (meta){ const bg = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim(); if (bg) meta.setAttribute('content', bg); }
+  };
   window.go = function(hash){ location.hash = hash; };
   window.render = function(){
     if (!Nova.state.onboarded){ renderOnboarding(); return; }
@@ -297,6 +302,7 @@
   /* ---------- boot ---------- */
   document.addEventListener('DOMContentLoaded', function(){
     Nova.load();
+    applyTheme(Nova.state.theme || 'light');
     const lang = Nova.state.lang || 'ar';
     document.documentElement.lang = lang==='en'?'en':'ar';
     document.documentElement.dir = lang==='en'?'ltr':'rtl';

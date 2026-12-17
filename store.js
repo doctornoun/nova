@@ -23,7 +23,7 @@ window.Actions = window.Actions || {};
         if (raw) { this.state = JSON.parse(raw); }
       }catch(e){ console.warn('load failed', e); }
       if (!this.state || !this.state.profiles){
-        this.state = { version:1, lang:'ar', onboarded:false, activeId:null, profiles:[], audit:[] };
+        this.state = { version:1, lang:'ar', theme:'light', onboarded:false, activeId:null, profiles:[], audit:[] };
       }
       // migrate: ensure every profile has data buckets
       this.state.profiles.forEach(p => {
@@ -34,6 +34,7 @@ window.Actions = window.Actions || {};
         });
       });
       if (!this.state.audit) this.state.audit = [];
+      if (!this.state.theme) this.state.theme = 'light';
       return this.state;
     },
     save(){
@@ -48,7 +49,7 @@ window.Actions = window.Actions || {};
     },
     reset(){
       localStorage.removeItem(KEY);
-      this.state = { version:1, lang:'ar', onboarded:false, activeId:null, profiles:[], audit:[] };
+      this.state = { version:1, lang:'ar', theme:'light', onboarded:false, activeId:null, profiles:[], audit:[] };
       this.save();
     },
     profile(){

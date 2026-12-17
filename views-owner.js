@@ -136,6 +136,13 @@
           <button class="btn sm" data-act="modal" data-m="editProfile">${L('تعديل','Edit')}</button></div>
       </div>
       <div class="card" style="margin-top:12px">
+        <h3>${L('الثيم','Theme')}</h3>
+        <p class="small">${L('ستة ثيمات، ونفس التخطيط في كلهم. بيتحفظ ويبقى عليه.','Six themes, same layout in all of them. Your choice is saved.')}</p>
+        <div class="chips" style="margin-top:8px">
+          ${[['light',L('فاتح مبهج','Bright')],['night',L('ليلي','Night')],['rose',L('وردي','Rose')],['mint',L('نعناع','Mint')],['sea',L('بحر','Sea')],['sunset',L('غروب','Sunset')]].map(([k,v])=>`<button class="chip ${Nova.state.theme===k?'on':''}" data-act="setTheme" data-k="${k}"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:6px;background:${{light:'#2DD4BF',night:'#0B1D33',rose:'#E0538A',mint:'#12A87A',sea:'#0EA5B7',sunset:'#FF8A65'}[k]}"></span>${v}</button>`).join('')}
+        </div>
+      </div>
+      <div class="card" style="margin-top:12px">
         <h3>${L('اللغة','Language')}</h3>
         <div class="chips" style="margin-top:8px">
           <button class="chip ${Nova.state.lang!=='en'?'on':''}" data-act="setLang" data-k="ar">العربية</button>
@@ -231,6 +238,7 @@
       Nova.update({name:form.name.value.trim(), sex:form.sex.value, birthYear:+form.birthYear.value||null, heightCm:h||null, role:form.role.value});
       closeModal(); toast(L('اتحفظ','Saved')); render();
     },
+    setTheme(k){ Nova.state.theme = k; Nova.save(); applyTheme(k); render(); toast(L('الثيم اتغيّر','Theme changed')); },
     setLang(k){ Nova.state.lang = k; Nova.save(); document.documentElement.lang = k==='en'?'en':'ar'; document.documentElement.dir = k==='en'?'ltr':'rtl'; render(); },
     exportData(){ download('nova-wellness-data.json', JSON.stringify(Nova.state, null, 2)); },
     wipe(){
