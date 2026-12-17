@@ -5,7 +5,7 @@
   --bg-glow-1:rgba(45,212,191,.20); --bg-glow-2:rgba(125,211,252,.18);
   --surface:#FFFFFF; --surface-2:#F2F9FF; --surface-soft:#FAFDFF; --surface-solid:#FFFFFF;
   --line:rgba(16,42,71,.12); --line-2:rgba(16,42,71,.20);
-  --text:#0F2438; --text-2:#33506B; --text-dim:#5E7A93;
+  --text:#0F2438; --text-2:#2A4762; --text-dim:#47657F;
   --accent:#0FB5A6; --accent-2:#2DD4BF; --accent-soft:rgba(45,212,191,.14);
   --accent-strong:#0B7F73; --link:#0E7490;
   --cta:#FF7A59; --cta-2:#FF9C7A; --on-cta:#FFFFFF; --on-accent:#04231F;
@@ -14,8 +14,9 @@
   --grad:linear-gradient(135deg,var(--accent-2),var(--accent));
   --grad-card:linear-gradient(150deg,rgba(45,212,191,.16),rgba(125,211,252,.10) 45%,#FFFFFF);
   --bar-bg:rgba(255,255,255,.92); --overlay:rgba(16,42,71,.45);
-  --shadow:0 18px 40px -22px rgba(16,42,71,.35);
-  --shadow-sm:0 10px 24px -16px rgba(16,42,71,.30);
+  --shadow:0 20px 44px -26px rgba(16,42,71,.42);
+  --shadow-sm:0 8px 20px -14px rgba(16,42,71,.38);
+  --card-border:rgba(16,42,71,.16);
   --r-sm:12px; --r:18px; --r-lg:24px; --r-xl:30px;
   --ff:"Segoe UI",system-ui,"Cairo","Tajawal","Noto Kufi Arabic",Tahoma,Arial,sans-serif;
   --maxw:1180px;
@@ -87,7 +88,7 @@ main{padding:18px 16px 96px;max-width:var(--maxw);margin:0 auto;width:100%}
 }
 
 /* cards & layout */
-.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;
+.card{background:var(--surface);border:1px solid var(--card-border);border-radius:var(--r);padding:16px;
   box-shadow:var(--shadow-sm)}
 .card.pad-lg{padding:20px}
 .card.grad{background:var(--grad-card);border-color:rgba(45,212,191,.35)}
@@ -144,7 +145,7 @@ input[type=checkbox],input[type=radio]{width:auto}
 .tabs button.on{background:var(--surface-2);color:var(--text)}
 
 /* stats */
-.stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:13px 14px}
+.stat{background:var(--surface);border:1px solid var(--card-border);border-radius:var(--r);padding:13px 14px;box-shadow:var(--shadow-sm)}
 .stat .k{font-size:.74rem;color:var(--text-dim);font-weight:700;letter-spacing:.02em}
 .stat .v{font-size:1.5rem;font-weight:800;letter-spacing:-.02em;margin-top:2px}
 .stat .v small{font-size:.7rem;font-weight:700;color:var(--text-dim);letter-spacing:0}
@@ -160,11 +161,11 @@ input[type=checkbox],input[type=radio]{width:auto}
 .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
 @media(min-width:700px){.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .tile{position:relative;display:flex;flex-direction:column;gap:8px;padding:15px;border-radius:var(--r);
-  border:1px solid var(--line);background:var(--tile-bg);
+  border:1px solid var(--card-border);background:var(--tile-bg);
   cursor:pointer;transition:.18s;overflow:hidden;min-height:104px}
 .tile:hover{transform:translateY(-2px);border-color:rgba(45,212,191,.4)}
 .tile .ic{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:rgba(45,212,191,.14)}
-.tile .ic svg{width:20px;height:20px;stroke:var(--accent-strong);fill:none;stroke-width:1.8}
+.tile .ic svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.9}
 .tile b{font-size:.92rem}
 .tile small{font-size:.72rem;color:var(--text-dim)}
 .tile::after{content:"";position:absolute;inset-block-start:-40px;inset-inline-end:-40px;width:110px;height:110px;
@@ -172,7 +173,7 @@ input[type=checkbox],input[type=radio]{width:auto}
 
 /* lists */
 .list{display:grid;gap:8px}
-.item{display:flex;align-items:center;gap:11px;padding:11px 13px;border-radius:13px;border:1px solid var(--line);
+.item{display:flex;align-items:center;gap:11px;padding:11px 13px;border-radius:13px;border:1px solid var(--card-border);
   background:var(--surface-soft)}
 .item .grow{flex:1;min-width:0}
 .item b{font-size:.88rem;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -281,6 +282,7 @@ input[type=checkbox],input[type=radio]{width:auto}
 /* ============ THEMES ============ */
 [data-theme="light"]{ }
 [data-theme="night"]{
+  --card-border:rgba(200,211,220,.20); --text-dim:#A6B9CA;
   --bg:#07121F; --bg-2:#0B1D33;
   --bg-glow-1:rgba(45,212,191,.16); --bg-glow-2:rgba(125,211,252,.12);
   --surface:rgba(255,255,255,.06); --surface-2:rgba(255,255,255,.10); --surface-soft:rgba(255,255,255,.035); --surface-solid:#0C2136;
@@ -296,6 +298,7 @@ input[type=checkbox],input[type=radio]{width:auto}
   --shadow:0 18px 40px -18px rgba(0,0,0,.7); --shadow-sm:0 8px 20px -12px rgba(0,0,0,.6);
 }
 [data-theme="rose"]{
+  --card-border:rgba(96,32,60,.18); --text-dim:#7A4E60;
   --bg:#FFF6F8; --bg-2:#FFF0F6;
   --bg-glow-1:rgba(244,114,182,.22); --bg-glow-2:rgba(196,132,252,.18);
   --surface:#FFFFFF; --surface-2:#FFF1F6; --surface-soft:#FFFAFC; --surface-solid:#FFFFFF;
@@ -311,6 +314,7 @@ input[type=checkbox],input[type=radio]{width:auto}
   --shadow:0 18px 40px -22px rgba(120,40,80,.28); --shadow-sm:0 10px 24px -16px rgba(120,40,80,.24);
 }
 [data-theme="mint"]{
+  --card-border:rgba(18,58,44,.18); --text-dim:#46695A;
   --bg:#F1FBF6; --bg-2:#EAFAF1;
   --bg-glow-1:rgba(52,211,153,.24); --bg-glow-2:rgba(45,212,191,.18);
   --surface:#FFFFFF; --surface-2:#EAF9F1; --surface-soft:#F7FEFB; --surface-solid:#FFFFFF;
@@ -326,6 +330,7 @@ input[type=checkbox],input[type=radio]{width:auto}
   --shadow:0 18px 40px -22px rgba(18,58,44,.28); --shadow-sm:0 10px 24px -16px rgba(18,58,44,.22);
 }
 [data-theme="sea"]{
+  --card-border:rgba(11,43,69,.18); --text-dim:#446A85;
   --bg:#F0F8FF; --bg-2:#EAF4FF;
   --bg-glow-1:rgba(56,189,248,.24); --bg-glow-2:rgba(45,212,191,.18);
   --surface:#FFFFFF; --surface-2:#EAF5FF; --surface-soft:#F8FCFF; --surface-solid:#FFFFFF;
@@ -341,6 +346,7 @@ input[type=checkbox],input[type=radio]{width:auto}
   --shadow:0 18px 40px -22px rgba(11,43,69,.28); --shadow-sm:0 10px 24px -16px rgba(11,43,69,.22);
 }
 [data-theme="sunset"]{
+  --card-border:rgba(64,38,28,.18); --text-dim:#7A5744;
   --bg:#FFF7F0; --bg-2:#FFEFE4;
   --bg-glow-1:rgba(255,138,101,.24); --bg-glow-2:rgba(242,160,61,.20);
   --surface:#FFFFFF; --surface-2:#FFF1E6; --surface-soft:#FFFBF7; --surface-solid:#FFFFFF;

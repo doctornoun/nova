@@ -117,6 +117,64 @@ window.Actions = window.Actions || {};
     },
     todayActivity(){ const p=this.profile(); if(!p) return {steps:0,minutes:0}; return p.data.activity[dayKey()] || {steps:0,minutes:0}; },
     setActivity(a){ const p=this.profile(); if(!p) return; p.data.activity[dayKey()] = a; this.save(); },
+    /* ---- quick logging helpers ---- */
+    allMeals(){
+      const p = this.profile(); if (!p) return [];
+      const out = [];
+      Object.keys(p.data.meals || {}).forEach(day => {
+        (p.data.meals[day] || []).forEach(m => out.push(Object.assign({day}, m)));
+      });
+      return out;
+    },
+    recentFoods(limit){
+      const seen = {}, out = [];
+      const list = this.allMeals().slice().reverse();
+      for (const m of list){
+        const key = m.foodId || m.name;
+        if (seen[key]) continue;
+        seen[key] = 1;
+        out.push({id:m.foodId, name:m.name, portion:m.portion, kcal:m.kcal, p:m.p, c:m.c, f:m.f, meal:m.meal});
+        if (out.length >= (limit||8)) break;
+      }
+      return out;
+    },
+    favs(){
+      const p = this.profile(); if (!p) return [];
+      return (p.data.favs || []).map(id => (window.NOVA_FOODS||[]).find(f=>f.id===id)).filter(Boolean);
+    },
+    toggleFav(id){
+      const p = this.profile(); if (!p) return false;
+      p.data.favs = p.data.favs || [];
+      const i = p.data.favs.indexOf(id);
+      if (i>=0) p.data.favs.splice(i,1); else p.data.favs.push(id);
+      this.save();
+      return i<0;
+    },
+    yesterdayMeals(mealLabel){
+      const p = this.profile(); if (!p) return [];
+      const d = new Date(); d.setDate(d.getDate()-1);
+      const k = d.toISOString().slice(0,10);
+      return (p.data.meals[k] || []).filter(m => !mealLabel || m.meal === mealLabel);
+    },
+    copyMeals(entries, mealLabel){
+      const p = this.profile(); if (!p) return 0;
+      const k = dayKey();
+      p.data.meals[k] = p.data.meals[k] || [];
+      let n = 0;
+      entries.forEach(m => {
+        p.data.meals[k].push(Object.assign({}, m, {ts:new Date().toISOString(), meal: mealLabel || m.meal}));
+        n++;
+      });
+      this.save();
+      return n;
+    },
+    logFood(food, units, mealLabel){
+      const u = units || 1;
+      this.addMeal({ts:new Date().toISOString(), foodId:food.id, meal:mealLabel || 'فطار', name:food.ar||food.name,
+        portion:food.uAr||food.portion||'', units:u,
+        kcal:(food.kcal||0)*u, p:(food.p||0)*u, c:(food.c||0)*u, f:(food.f||0)*u});
+      return true;
+    },
     /* ---- risk flags: plain-language, never a diagnosis ---- */
     flags(){
       const p = this.profile(); if (!p) return [];

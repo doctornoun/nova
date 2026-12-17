@@ -162,12 +162,12 @@
     const hour = new Date().getHours();
     const greet = hour < 12 ? L('صباح الخير','Good morning') : hour < 18 ? L('مساء الخير','Good afternoon') : L('مساء الخير','Good evening');
     const tiles = [
-      ['health', L('صحتي','My Health'), L('قياساتك وتحاليلك','Measurements & labs'), 'health'],
-      ['nutrition', L('تغذية','Nutrition'), L('سجّلي أكلك','Log your food'), 'nutrition'],
-      ['fitness', L('رياضة','Fitness'), L('تمرين النهاردة','Today’s session'), 'fitness'],
-      ['education', L('تثقيف','Education'), L('محتوى موثوق','Trusted reading'), 'education'],
-      ['assistant', L('المساعد','Assistant'), L('اسألي عن أرقامك','Ask about your data'), 'assistant'],
-      ['report', L('تقريري','My report'), L('ملخص مجاني','Free summary'), 'doc']
+      ['health', L('صحتي','My Health'), L('قياساتك وتحاليلك','Measurements & labs'), 'health', '#FF7A59'],
+      ['nutrition', L('تغذية','Nutrition'), L('سجّلي أكلك','Log your food'), 'nutrition', '#12A87A'],
+      ['fitness', L('رياضة','Fitness'), L('تمرين النهاردة','Today’s session'), 'fitness', '#0EA5B7'],
+      ['education', L('تثقيف','Education'), L('محتوى موثوق','Trusted reading'), 'education', '#7C5CFF'],
+      ['assistant', L('المساعد','Assistant'), L('اسألي عن أرقامك','Ask about your data'), 'assistant', '#D98A0B'],
+      ['report', L('تقريري','My report'), L('ملخص مجاني','Free summary'), 'doc', '#2D7FF9']
     ];
     return `
       <div class="row between" style="margin-bottom:14px">
@@ -196,7 +196,7 @@
       </div>
 
       <div class="tiles" style="margin-top:12px">
-        ${tiles.map(([to,title,sub,ic])=>`<div class="tile" data-act="nav" data-to="${to}"><div class="ic">${icon(ic)}</div><b>${title}</b><small>${sub}</small></div>`).join('')}
+        ${tiles.map(([to,title,sub,ic,col])=>`<div class="tile" data-act="nav" data-to="${to}"><div class="ic" style="background:${col}1F;color:${col}">${icon(ic)}</div><b>${title}</b><small>${sub}</small></div>`).join('')}
       </div>
 
       ${flags.length? `<div class="section-head"><h2>${L('محتاج انتباه','Worth a look')}</h2><a class="small" href="#/health">${L('كل الأعلام','All flags')}</a></div>
@@ -228,6 +228,27 @@
       <div class="tiles">${items.map(([to,title,sub,ic])=>`<div class="tile" data-act="nav" data-to="${to}"><div class="ic">${icon(ic)}</div><b>${title}</b><small>${sub}</small></div>`).join('')}</div>`;
   }
 
+  /* ---------- on-demand data packs ---------- */
+  const PACKS = { foods:'pack-foods.js', content:'pack-content.js' };
+  const ROUTE_PACK = { nutrition:'foods', market:'foods', education:'content', article:'content', assistant:'content' };
+  window.__loaded = window.__loaded || {};
+  window.__loading = window.__loading || {};
+  function needPack(name){
+    if (!name || window.__loaded[name]) return true;
+    if (!window.__loading[name]){
+      window.__loading[name] = true;
+      const sc = document.createElement('script');
+      sc.src = PACKS[name];
+      sc.onload = () => { window.__loaded[name] = true; render(); };
+      sc.onerror = () => { window.__loading[name] = false; toast(L('البيانات مش راضية تحمّل — جرّبي تحديث الصفحة.','The data would not load — try refreshing.')); };
+      document.head.appendChild(sc);
+    }
+    return false;
+  }
+  function loadingCard(){
+    return `<div class="card"><div class="empty"><b>${L('بيجهّز البيانات…','Loading data…')}</b>${L('ثانية واحدة.','One moment.')}</div></div>`;
+  }
+
   /* ---------- router ---------- */
   const ROUTES = {
     home, more, plans:()=>Views.plans(), report:()=>Views.report(), codes:()=>Views.codes(),
@@ -249,7 +270,8 @@
     const [route, param] = raw.split('/');
     const app = document.getElementById('app');
     let body;
-    if (route === 'article') body = Views.article(param);
+    if (!needPack(ROUTE_PACK[route])) body = loadingCard();
+    else if (route === 'article') body = Views.article(param);
     else if (route === 'program') body = Views.program(param);
     else body = (ROUTES[route] || home)();
     const active = route || 'home';
