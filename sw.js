@@ -1,10 +1,10 @@
-const CACHE = 'nova-v4';
+const CACHE = 'nova-v5';
 const FILES = [
   './', './index.html', './manifest.webmanifest',
   './app.css', './i18n.js', './store.js', './data-pack.js', './data.js', './content.js',
   './views-health.js', './views-nutrition.js', './views-fitness.js', './views-more.js', './views-market.js',
   './views-owner.js', './modals.js', './onboarding.js', './app.js',
-  './icon.svg', './icon-192.png', './icon-512.png'
+  './icon.svg', './icon-mono.svg', './icon-192.png', './icon-512.png', './og.png'
 ];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(()=>self.skipWaiting()).catch(()=>{}));

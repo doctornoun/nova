@@ -5,11 +5,9 @@
 
   const dots = () => `<div class="ob-dots">${Array.from({length:8},(_,i)=>`<i class="${i<=OB.step?'on':''}"></i>`).join('')}</div>`;
   const hero = () => `<div class="ob-hero">
-      <svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="obg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2DD4BF"/><stop offset="1" stop-color="#10B981"/></linearGradient></defs>
-        <path d="M32 6l5.6 15.8L53 27.4l-12.4 9.8L45 53 32 43.4 19 53l4.4-15.8L11 27.4l15.4-5.6z" fill="url(#obg)"/>
-        <circle cx="32" cy="30" r="5" fill="#081426"/></svg>
-      <div class="wm">NOVA WELLNESS</div>
-      <div class="tag">${L('صحتك · قوتك · مستقبلك','Your health · your power · your future')}</div>
+      <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M8 58h14l8-18 10 34 8-16h12" fill="none" stroke="var(--accent-strong)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M60 54c14-2 22-12 22-24-13 1-22 10-22 24z" fill="#FF7A59"/></svg>
+      <div class="wm">Novia</div>
+      <div class="tag">${L('صحتك على طريقتك','Your health, your way')}</div>
     </div>`;
 
   const TYPES = () => [

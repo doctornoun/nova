@@ -136,7 +136,7 @@
 
   function navDesktop(active){
     return `<aside class="nav-desktop">
-      <div class="brand">${brandMark()}<div>NOVA WELLNESS<span class="sub">${L('صحتك · قوتك · مستقبلك','YOUR HEALTH · POWER · FUTURE')}</span></div></div>
+      <div class="brand">${brandMark()}<div>Novia<span class="sub">${L('صحتك على طريقتك','YOUR HEALTH, YOUR WAY')}</span></div></div>
       ${NAV.map(([r,label,ic])=>`<a href="#/${r}" class="${active===r?'active':''}">${icon(ic)}<span>${label}</span></a>`).join('')}
       <a href="#/plans" class="${active==='plans'?'active':''}">${icon('heart')}<span>${L('خطط المتابعة','Follow-up plans')}</span></a>
       <a href="#/admin" class="${active==='admin'?'active':''}">${icon('doc')}<span>${L('لوحة المتابعة','Dashboard')}</span></a>
@@ -151,7 +151,7 @@
     }).join('')}</nav>`;
   }
   function brandMark(){
-    return `<svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="bg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2DD4BF"/><stop offset="1" stop-color="#10B981"/></linearGradient></defs><path d="M32 6l5.6 15.8L53 27.4l-12.4 9.8L45 53 32 43.4 19 53l4.4-15.8L11 27.4l15.4-5.6z" fill="url(#bg1)"/><circle cx="32" cy="30" r="4.6" fill="#081426"/></svg>`;
+    return `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M8 58h14l8-18 10 34 8-16h12" fill="none" stroke="var(--accent-strong)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M60 54c14-2 22-12 22-24-13 1-22 10-22 24z" fill="#FF7A59"/></svg>`;
   }
 
   /* ---------- home ---------- */
@@ -205,7 +205,7 @@
       <div class="card grad" style="margin-top:14px">
         <div class="row between"><div><h3 style="margin:0">${L('متابعة شهر مع د. أمنية','A month with Dr. Omnia')}</h3>
           <div class="small">${L('٢٥٠ جنيه بدل ٣٥٠ — خطة على حالتك ومتابعة أسبوعية','250 instead of 350 EGP — a plan for your case, weekly follow-up')}</div></div></div>
-        <a class="btn primary block" style="margin-top:12px" href="${waLink(L('مرحبًا د. أمنية، عايزة أحجز متابعة تغذية من تطبيق NOVA WELLNESS. كودي: ','Hello Dr. Omnia, I would like to book a nutrition follow-up from the NOVA WELLNESS app. My code: ')+refCode(p))}" target="_blank" rel="noopener">${icon('wa')} ${L('احجزي متابعة','Book a follow-up')}</a>
+        <a class="btn primary block" style="margin-top:12px" href="${waLink(L('مرحبًا د. أمنية، عايزة أحجز متابعة تغذية من تطبيق Novia. كودي: ','Hello Dr. Omnia, I would like to book a nutrition follow-up from the Novia app. My code: ')+refCode(p))}" target="_blank" rel="noopener">${icon('wa')} ${L('احجزي متابعة','Book a follow-up')}</a>
         <div class="row" style="margin-top:8px"><button class="btn sm ghost" data-act="nav" data-to="plans">${L('تفاصيل الخطة','What is included')}</button></div>
       </div>
 
@@ -256,7 +256,7 @@
     app.innerHTML = `<div class="shell">${navDesktop(active)}
       <div>
         <header class="topbar">
-          <div class="brand">${brandMark()}<div>NOVA<span class="sub">${L('ويلنس','WELLNESS')}</span></div></div>
+          <div class="brand">${brandMark()}<div>Novia<span class="sub">${L('صحتك على طريقتك','YOUR HEALTH, YOUR WAY')}</span></div></div>
           <div class="spacer"></div>
           <button class="icon-btn" data-act="setLang" data-k="${Nova.state.lang==='en'?'ar':'en'}">${Nova.state.lang==='en'?'ع':'EN'}</button>
           <a href="#/profile" class="icon-btn avatar">${esc(((Nova.profile()||{}).name||'N').slice(0,1).toUpperCase())}</a>
