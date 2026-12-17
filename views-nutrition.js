@@ -174,7 +174,12 @@
 
   window.Views.nutrition = function(){
     const body = TAB==='today'? todayView() : TAB==='foods'? foodList() : TAB==='target'? targetView() : TAB==='week'? weekPlan() : TAB==='swaps'? swapsView() : shoppingList();
-    return `${pageHead(L('تغذية','Nutrition'), L('سجّلي أكلك، شوفي أرقامك، واختاري أحسن.','Log what you eat, see your numbers, choose better.'))}${tabsBar()}${body}`;
+    return `${pageHead(L('تغذية','Nutrition'), L('سجّلي أكلك، شوفي أرقامك، واختاري أحسن.','Log what you eat, see your numbers, choose better.'))}${tabsBar()}${body}
+      <div class="card" style="margin-top:14px">
+        <div class="row between"><div><b>${L('تغذية حسب الحالة','Nutrition by condition')}</b>
+          <div class="small">${L('سكري، ضغط، كوليسترول، تكيس، قولون… توعية عامة.','Diabetes, pressure, cholesterol, PCOS, IBS… general education.')}</div></div></div>
+        <a class="btn sm block" style="margin-top:10px" href="#/conditions">${L('افتحي القايمة','Open the list')}</a>
+      </div>`;
   };
   window.setNutTab = (t)=>{ TAB = t; };
 

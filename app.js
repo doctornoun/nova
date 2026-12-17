@@ -270,7 +270,8 @@
     ]],
     ['تعلّم','Learn',[
       ['education','تثقيف صحي','مقالات قصيرة بمصادر','education','edu'],
-      ['assistant','المساعد','أسئلة وأجوبة محلية','assistant','assistant']
+      ['assistant','المساعد','أسئلة وأجوبة محلية','assistant','assistant'],
+      ['conditions','تغذية حسب الحالة','سكري، ضغط، كوليسترول، تكيس','nutrition','nutrition']
     ]],
     ['المتابعة','Follow-up',[
       ['plans','خطط المتابعة','٢٥٠ و٦٥٠ جنيه','heart','plans']
@@ -318,7 +319,7 @@
   /* ---------- router ---------- */
   const ROUTES = {
     home, more, plans:()=>Views.plans(), report:()=>Views.report(), codes:()=>Views.codes(),
-    book:()=>Views.book(), why:()=>Views.why(),
+    book:()=>Views.book(), why:()=>Views.why(), conditions:()=>Views.conditions(),
     admin:()=>Views.admin(), profile:()=>Views.profile(), health:()=>Views.health(),
     nutrition:()=>Views.nutrition(), fitness:()=>Views.fitness(), market:()=>Views.market(),
     education:()=>Views.education(), assistant:()=>Views.assistant(), telehealth:()=>Views.telehealth(),
@@ -340,6 +341,7 @@
     const app = document.getElementById('app');
     let body;
     if (route === 'article') body = Views.article(param);
+    else if (route === 'cond') body = Views.cond(param);
     else if (route === 'program') body = Views.program(param);
     else body = (ROUTES[route] || home)();
     const active = route || 'home';
