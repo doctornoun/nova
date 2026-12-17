@@ -19,7 +19,7 @@
        items:[L('تسجيل أكل وقياسات ونوم ومية','Food, measurements, sleep and water'),L('برامج تمارين ومكتبة كاملة','Workout programs and the full library'),L('٤٠ مقال تثقيفي والأدوات كلها','40 education articles and every tool'),L('تقرير مجاني ومساعد محلي','A free report and the local assistant')]},
       {id:'month', tone:'plans', name:L('متابعة شهرية','Monthly follow-up'), price:RP.month, note:L('شهر كامل مع د. أمنية','A full month with Dr. Omnia'),
        items:[L('خطة أكل مخصوصة لحالتك','A meal plan built for your case'),L('مراجعة وزن ومحيط كل أسبوع','Weekly weight and waist review'),L('أسئلة على واتساب طول الشهر','Questions on WhatsApp all month'),L('كود يفتح قسم «متابعتي»','A code that opens the “My follow-up” area')]},
-      {id:'quarter', tone:'report', name:L('متابعة ٣ شهور','3-month follow-up'), price:RP.quarter, note:L('أوفر من الشهري','Better value than monthly'),
+      {id:'quarter', tone:'report', name:L('متابعة ٣ شهور','3-month follow-up'), price:RP.quarter, note:L('متابعة أطول','A longer run'),
        items:[L('كل اللي في الشهري','Everything in the monthly plan'),L('مراجعة أسبوعية موسّعة','An extended weekly review'),L('تعديل الخطة مع كل مرحلة','The plan adjusted at every stage'),L('متابعة أطول = نتايج أوضح','A longer run for a clearer picture')]}
     ];
     return `${pageHead(L('خطط المتابعة','Follow-up plans'), L('مجاني للاستخدام، والمتابعة بتتفعّل بكود من صاحبة التطبيق.','Free to use; follow-up is activated with a code from the app owner.'))}
@@ -35,7 +35,7 @@
 
       <div class="card">
         <h3>${L('الدفع','Payment')}</h3>
-        <p class="small">${L('مفيش دفع جوه التطبيق. بعد ما تضغطي «احجزي»، رسالة واتساب بتفتح وفيها طريقة الدفع والأرقام — والتحويل بيتأكد مع د. أمنية.','There is no payment inside the app. After you tap “Book”, a WhatsApp message opens with the payment method and numbers — the transfer is confirmed with Dr. Omnia.')}</p>
+        <p class="small">${L('مفيش دفع جوه التطبيق. بعد ما تضغطي «احجزي»، رسالة واتساب بتفتح، ود. أمنية بترد عليك وتقولك طريقة الدفع.','There is no payment inside the app. After you tap “Book”, a WhatsApp message opens and Dr. Omnia replies with the payment method.')}</p>
       </div>
 
       <div class="card" style="margin-top:12px">
