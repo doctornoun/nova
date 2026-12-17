@@ -24,7 +24,7 @@
             ${t.before? `<span style="font-size:.85rem;color:var(--text-dim);text-decoration:line-through;font-weight:600">${t.before}</span>`:''}</div>
           <ul class="prose" style="padding-inline-start:18px;margin:6px 0 0;font-size:.86rem">${t.items.map(i=>`<li>${esc(i)}</li>`).join('')}</ul>
           ${t.id==='free'? `<div class="row" style="margin-top:10px"><span class="pill ok">${L('متاح دلوقتي','Available now')}</span></div>`
-            : `<a class="btn primary block" style="margin-top:10px" href="${waLink(L('مرحبًا د. أمنية، عايزة أشترك في ','Hello Dr. Omnia, I would like to subscribe to ')+t.name+L('. كودي: ','. My code: ')+refCode(p))}" target="_blank" rel="noopener">${icon('wa')} ${L('احجزي','Book')}</a>`}
+            : `<a class="btn primary block" style="margin-top:10px" href="#/book">${L('احجزي متابعة','Book a follow-up')}</a>`}
         </div>`).join('')}
       </div>
 

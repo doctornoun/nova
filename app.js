@@ -204,7 +204,7 @@
       <div class="card grad" style="margin-top:14px">
         <div class="row between"><div><h3 style="margin:0">${L('متابعة شهر مع د. أمنية','A month with Dr. Omnia')}</h3>
           <div class="small">${L('٢٥٠ جنيه بدل ٣٥٠ — خطة على حالتك ومتابعة أسبوعية','250 instead of 350 EGP — a plan for your case, weekly follow-up')}</div></div></div>
-        <a class="btn primary block" style="margin-top:12px" href="${waLink(L('مرحبًا د. أمنية، عايزة أحجز متابعة تغذية من تطبيق Novia. كودي: ','Hello Dr. Omnia, I would like to book a nutrition follow-up from the Novia app. My code: ')+refCode(p))}" target="_blank" rel="noopener">${icon('wa')} ${L('احجزي متابعة','Book a follow-up')}</a>
+        <a class="btn primary block" style="margin-top:12px" href="#/book">${L('احجزي متابعة','Book a follow-up')}</a>
         <div class="row" style="margin-top:8px"><button class="btn sm ghost" data-act="nav" data-to="plans">${L('تفاصيل الخطة','What is included')}</button></div>
       </div>
 
@@ -279,6 +279,7 @@
   /* ---------- router ---------- */
   const ROUTES = {
     home, more, plans:()=>Views.plans(), report:()=>Views.report(), codes:()=>Views.codes(),
+    book:()=>Views.book(), why:()=>Views.why(),
     admin:()=>Views.admin(), profile:()=>Views.profile(), health:()=>Views.health(),
     nutrition:()=>Views.nutrition(), fitness:()=>Views.fitness(), market:()=>Views.market(),
     education:()=>Views.education(), assistant:()=>Views.assistant(), telehealth:()=>Views.telehealth(),

@@ -1,7 +1,7 @@
-const CACHE = 'nova-v9';
+const CACHE = 'nova-v10';
 const FILES = [
   './', './index.html', './manifest.webmanifest',
-  './app.css', './i18n.js', './store.js', './pack-foods.js', './pack-content.js', './data.js', './content.js',
+  './app.css', './i18n.js', './store.js', './pack-foods.js', './pack-content.js', './pack-conditions.js', './views-book.js', './data.js', './content.js',
   './views-health.js', './views-nutrition.js', './views-fitness.js', './views-more.js', './views-market.js',
   './views-owner.js', './modals.js', './onboarding.js', './app.js',
   './icon.svg', './icon-mono.svg', './icon-192.png', './icon-512.png', './og.png'
