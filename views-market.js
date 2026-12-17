@@ -2,6 +2,7 @@
 (function(){
   const P = () => Nova.profile();
   let TAB = 'catalog', Q = '', PICK = null;
+  window.__tabMkt = k => { TAB = k; render(); };
 
   const CATS = [['vitamins',L('فيتامينات','Vitamins')],['minerals',L('معادن','Minerals')],['protein',L('بروتين','Protein')],['sports',L('تغذية رياضية','Sports nutrition')],['omega',L('أوميجا ودهون','Omega & fats')],['probiotics',L('بروبيوتيك','Probiotics')],['fiber',L('ألياف','Fibre')],['food',L('أكل صحي','Healthy food')],['accessories',L('أدوات رياضية','Accessories')],['other',L('أخرى','Other')]];
   const catLabel = (k) => (CATS.find(c=>c[0]===k)||[,''])[1];

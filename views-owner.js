@@ -5,15 +5,25 @@
   /* ---------------- Follow-up plans ---------------- */
   const PRICES = { month:250, monthBefore:350, quarter:650, gulf:49, iraq:25000, usdNote:true };
   const fmt = (n) => num(n);
+  function rp(){
+    const R = window.Region; const cur = R ? R.get() : 'egypt';
+    const month = cur === 'egypt' ? 250 : cur === 'gulf' ? 49 : 25000;
+    return {
+      month: R ? R.money(month) : fmt(month)+' '+L('جنيه','EGP'),
+      before: cur === 'egypt' ? (R ? R.money(350) : fmt(350)+' '+L('جنيه','EGP')) : null,
+      quarter: cur === 'egypt' ? (R ? R.money(650) : fmt(650)+' '+L('جنيه','EGP')) : L('بيتحدد على واتساب','agreed on WhatsApp')
+    };
+  }
 
   window.Views.plans = function(){
     const p = P();
+    const RP = rp();
     const tiers = [
       {id:'free', tone:'assistant', name:L('مجاني','Free'), price:L('٠ جنيه','0 EGP'), note:L('كل التتبع والأدوات والمقالات','All tracking, tools and articles'),
        items:[L('تسجيل أكل وقياسات ونوم ومية','Food, measurements, sleep and water'),L('برامج تمارين ومكتبة كاملة','Workout programs and the full library'),L('٤٠ مقال تثقيفي والأدوات كلها','40 education articles and every tool'),L('تقرير مجاني ومساعد محلي','A free report and the local assistant')]},
-      {id:'month', tone:'plans', name:L('متابعة شهرية','Monthly follow-up'), price:fmt(PRICES.month)+' '+L('جنيه','EGP'), before:fmt(PRICES.monthBefore)+' '+L('جنيه','EGP'), note:L('شهر كامل مع د. أمنية','A full month with Dr. Omnia'),
+      {id:'month', tone:'plans', name:L('متابعة شهرية','Monthly follow-up'), price:RP.month, before:RP.before, note:L('شهر كامل مع د. أمنية','A full month with Dr. Omnia'),
        items:[L('خطة أكل مخصوصة لحالتك','A meal plan built for your case'),L('مراجعة وزن ومحيط كل أسبوع','Weekly weight and waist review'),L('أسئلة على واتساب طول الشهر','Questions on WhatsApp all month'),L('كود يفتح قسم «متابعتي»','A code that opens the “My follow-up” area')]},
-      {id:'quarter', tone:'report', name:L('متابعة ٣ شهور','3-month follow-up'), price:fmt(PRICES.quarter)+' '+L('جنيه','EGP'), note:L('أوفر من الشهري','Better value than monthly'),
+      {id:'quarter', tone:'report', name:L('متابعة ٣ شهور','3-month follow-up'), price:RP.quarter, note:L('أوفر من الشهري','Better value than monthly'),
        items:[L('كل اللي في الشهري','Everything in the monthly plan'),L('مراجعة أسبوعية موسّعة','An extended weekly review'),L('تعديل الخطة مع كل مرحلة','The plan adjusted at every stage'),L('متابعة أطول = نتايج أوضح','A longer run for a clearer picture')]}
     ];
     return `${pageHead(L('خطط المتابعة','Follow-up plans'), L('مجاني للاستخدام، والمتابعة بتتفعّل بكود من صاحبة التطبيق.','Free to use; follow-up is activated with a code from the app owner.'))}
@@ -35,8 +45,8 @@
 
       <div class="card" style="margin-top:12px">
         <h3>${L('للعملاء بره مصر','For clients outside Egypt')}</h3>
-        <div class="notice warn">${L('التحصيل الدولي قيد التفعيل. لحد ما تظبط الطريقة، كلمي د. أمنية على واتساب ونحدد سوا.','International collection is being activated. Until it is set up, message Dr. Omnia on WhatsApp and we will arrange it together.')}</div>
-        <p class="small" style="margin-top:8px">${L('الأسعار التقديرية: الخليج ٤٩ ر.س (~١٣ دولار)، العراق ٢٥٠٠٠ د.ع. التحويل تقديري وبيتأكد وقت الحجز.','Indicative prices: Gulf 49 SAR (~$13), Iraq 25,000 IQD. Conversion is an estimate and is confirmed at booking.')}</p>
+        <div class="notice warn">${window.Region ? Region.payNote() : L('التحصيل الدولي قيد التفعيل.','International collection is being activated.')}</div>
+        <p class="small" style="margin-top:8px">${L('أسعار الخليج والعراق تقديرية، والتحويل بيتأكد وقت الحجز.','Gulf and Iraq prices are indicative and confirmed at booking.')}</p>
       </div>
 
       <div class="card" style="margin-top:12px">
@@ -173,6 +183,14 @@
         <div class="chips" style="margin-top:8px">
           ${[['light',L('فاتح مبهج','Bright')],['night',L('ليلي','Night')],['rose',L('وردي','Rose')],['mint',L('نعناع','Mint')],['sea',L('بحر','Sea')],['sunset',L('غروب','Sunset')]].map(([k,v])=>`<button class="chip ${Nova.state.theme===k?'on':''}" data-act="setTheme" data-k="${k}"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:6px;background:${{light:'#2DD4BF',night:'#0B1D33',rose:'#E0538A',mint:'#12A87A',sea:'#0EA5B7',sunset:'#FF8A65'}[k]}"></span>${v}</button>`).join('')}
         </div>
+      </div>
+      <div class="card" style="margin-top:12px">
+        <h3>${L('المنطقة','Region')}</h3>
+        <p class="small">${L('بتغيّر العملة والأسعار، وقاعدة الأكل (مصري ولا خليجي)، وبعض الكلام في التطبيق.','Changes the currency and prices, the food table (Egyptian or Gulf) and some of the wording.')}</p>
+        <div class="chips" style="margin-top:8px">
+          ${[['egypt',L('مصر','Egypt')],['gulf',L('الخليج','Gulf')],['iraq',L('العراق','Iraq')]].map(([k,v])=>`<button class="chip ${(Nova.state.region||'egypt')===k?'on':''}" data-act="setRegion" data-k="${k}">${v}</button>`).join('')}
+        </div>
+        <p class="small" style="margin-top:8px">${L('الأسعار الحالية:','Current prices:')} ${window.Region? Region.priceText() : ''}</p>
       </div>
       <div class="card" style="margin-top:12px">
         <h3>${L('اللغة','Language')}</h3>

@@ -2,6 +2,7 @@
 (function(){
   const P = () => Nova.profile();
   let TAB = 'today', Q = '';
+  window.__tabNut = k => { TAB = k; render(); };
 
   /* --- target estimate (Mifflin-St Jeor) --- */
   function target(){
@@ -54,8 +55,11 @@
       <div class="local-note">${icon('lock')}<span>${L('كل اللي بتسجليه بيتخزن على جهازك، ومش بيتبعت لحد.','Everything you log stays on your device and is not sent anywhere.')}</span></div>`;
   }
 
-  const CATS = [['all',L('الكل','All')],['legumes',L('بقوليات','Legumes')],['grains_bread',L('نشويات وخبز','Grains & bread')],['vegetables',L('خضار','Vegetables')],['protein',L('بروتين','Protein')],['dairy',L('ألبان','Dairy')],['fruits',L('فواكه','Fruits')],['nuts_fats',L('مكسرات ودهون','Nuts & fats')],['sweets',L('حلويات','Sweets')],['drinks',L('مشروبات','Drinks')],['street_food',L('أكل الشارع','Street food')],['soups',L('شوربات','Soups')]];
-  let FC = 'all', AQ = '';
+  const CATS = () => {
+    const seen = new Map();
+    (window.NOVA_FOODS || []).forEach(f => { if (f.cat) seen.set(f.cat, f.catAr || f.cat); });
+    return [['all', L('الكل','All')]].concat([...seen].map(([k,v]) => [k, v]));
+  };  let FC = 'all', AQ = '';
 
   function foodList(){
     const list = NOVA_FOODS.map((f,i)=>({f,i})).filter(x=>{
@@ -66,7 +70,7 @@
     }).slice(0, 60);
     return `<div class="card">
       <div class="field"><input id="foodSearch" value="${esc(Q)}" placeholder="${L('دوّري على أكل… (فول، رز، فراخ)','Search food… (ful, rice, chicken)')}" data-act="foodSearch"></div>
-      <div class="chips" style="margin-bottom:10px">${CATS.map(([k,v])=>`<button class="chip ${FC===k?'on':''}" data-act="fCat" data-k="${k}">${v}</button>`).join('')}</div>
+      <div class="chips" style="margin-bottom:10px">${CATS().map(([k,v])=>`<button class="chip ${FC===k?'on':''}" data-act="fCat" data-k="${k}">${v}</button>`).join('')}</div>
       <div class="list">
         ${list.map(x=>`<div class="item"><div class="thumb tone-${catTone(x.f.cat)}">${foodIcon(x.f.cat)}</div><div class="grow"><b>${esc(L(x.f.ar,x.f.en))}</b>
           <small>${esc(L(x.f.uAr,x.f.uEn))}${x.f.g? ' · '+num(x.f.g)+' '+L('جم','g'):''} · ${num(x.f.kcal)} ${L('سعرة','kcal')} · ${L('بروتين','P')} ${num(x.f.p)}g · ${L('ألياف','Fibre')} ${num(x.f.fib)}g${x.f.na!=null? ' · '+L('صوديوم','Na')+' '+num(x.f.na)+'mg':''}</small></div>
@@ -160,7 +164,7 @@
     }
     const p = P(); const checked = p.data.shopping || {};
     const keys = Object.keys(items);
-    return `<div class="card"><div class="row between"><h3>${L('قايمة الشرآ','Shopping list')}</h3>
+    return `<div class="card"><div class="row between"><h3>${L('قايمة الشراء','Shopping list')}</h3>
       <button class="btn sm" data-act="clearShop">${L('مسح','Clear')}</button></div>
       <p class="small">${L('من الخطة الأسبوعية — علّمي اللي اشتريتيه.','From the week plan — tick what you bought.')}</p>
       <div class="list" style="margin-top:10px">${keys.map(k=>`<label class="item" style="cursor:pointer"><input type="checkbox" data-act="shopToggle" data-k="${esc(k)}" ${checked[k]?'checked':''}>
@@ -169,7 +173,7 @@
   }
 
   const tabsBar = () => `<div class="tabs">
-    ${[['today',L('النهاردة','Today')],['foods',L('قاعدة الأكل','Food table')],['target',L('هدفي','My target')],['week',L('خطة الأسبوع','Week plan')],['swaps',L('بدائل','Swaps')],['shop',L('قايمة الشرآ','Shopping')]].map(([k,v])=>`<button data-act="tab" data-t="${'nut:'+k}" class="${TAB===k?'on':''}">${v}</button>`).join('')}
+    ${[['today',L('النهاردة','Today')],['foods',L('قاعدة الأكل','Food table')],['target',L('هدفي','My target')],['week',L('خطة الأسبوع','Week plan')],['swaps',L('بدائل','Swaps')],['shop',L('قايمة الشراء','Shopping')]].map(([k,v])=>`<button data-act="tab" data-t="${'nut:'+k}" class="${TAB===k?'on':''}">${v}</button>`).join('')}
   </div>`;
 
   window.Views.nutrition = function(){

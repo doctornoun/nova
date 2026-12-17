@@ -242,7 +242,7 @@
 
       <div class="card grad" style="margin-top:14px">
         <div class="row between"><div><h3 style="margin:0">${L('متابعة شهر مع د. أمنية','A month with Dr. Omnia')}</h3>
-          <div class="small">${L('٢٥٠ جنيه بدل ٣٥٠ — خطة على حالتك ومتابعة أسبوعية','250 instead of 350 EGP — a plan for your case, weekly follow-up')}</div></div></div>
+          <div class="small">${Region.priceText()} — ${L('خطة على حالتك ومتابعة أسبوعية','a plan for your case, weekly follow-up')}</div></div></div>
         <a class="btn primary block" style="margin-top:12px" href="#/book">${L('احجزي متابعة','Book a follow-up')}</a>
         <div class="row" style="margin-top:8px"><button class="btn sm ghost" data-act="nav" data-to="plans">${L('تفاصيل الخطة','What is included')}</button></div>
       </div>
@@ -276,7 +276,7 @@
     ['المتابعة','Follow-up',[
       ['myplan','خطتي الشاملة','٤ أسابيع أكل وحركة','doc','nutrition'],
       ['follow','متابعتي','كودك وحالة متابعتك','heart','plans'],
-      ['plans','خطط المتابعة','٢٥٠ و٦٥٠ جنيه','heart','plans']
+      ['plans','خطط المتابعة', L('٢٥٠ و٦٥٠ جنيه','250 and 650 EGP'),'heart','plans']
     ]],
     ['حسابي','Account',[
       ['profile','حسابي','الثيم واللغة والبيانات','profile','assistant']
@@ -399,6 +399,7 @@
   /* ---------- boot ---------- */
   document.addEventListener('DOMContentLoaded', function(){
     Nova.load();
+    if (window.Region) Region.applyFoods();
     applyTheme(Nova.state.theme || 'light');
     const lang = Nova.state.lang || 'ar';
     document.documentElement.lang = lang==='en'?'en':'ar';

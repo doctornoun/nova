@@ -75,7 +75,7 @@
       <div class="notice info">${L('أول أسبوع مفتوح للكل — تجربة محلية. الأسابيع ٢ و٣ و٤ بتفتح لما متابعتك تتفعّل بكود من د. أمنية.','Week 1 is open to everyone — a local trial. Weeks 2, 3 and 4 open when your follow-up is activated with a code from Dr. Omnia.')}</div>
       <div class="notice warn" style="margin-top:10px">${L('الخطة دي مقترح تعليمي مبني على أرقامك المسجلة وعلى تقديرات جدول الأكل. مش خطة علاج، ومش مخصوصة لحالة مرضية.','This plan is an educational suggestion built on your logged numbers and estimates from the food table. It is not a treatment plan and not tailored to a medical condition.')}</div>
       ${!ok? `<div class="card" style="margin-top:12px"><div class="row between"><div><b>${L('متابعتك مش مفعّلة','Your follow-up is not active')}</b>
-        <div class="small">${L('٢٥٠ جنيه بدل ٣٥٠ للشهر — والتفعيل بكود بعد الاتفاق على واتساب.','250 instead of 350 EGP a month — activated with a code after agreeing on WhatsApp.')}</div></div></div>
+        <div class="small">${Region.priceText()} — ${L('والتفعيل بكود بعد الاتفاق على واتساب.','activated with a code after agreeing on WhatsApp.')}</div></div></div>
         <div class="row" style="margin-top:10px;gap:8px"><a class="btn primary" href="#/book">${L('احجزي متابعة','Book a follow-up')}</a><a class="btn" href="#/follow">${L('عندي كود','I have a code')}</a></div></div>`:''}
       <div style="margin-top:12px">${weeks.join('')}</div>
       <div class="card"><h3 style="margin:0 0 6px">${L('مراجعة نهاية كل أسبوع','End-of-week review')}</h3>

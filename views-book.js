@@ -3,7 +3,7 @@
   const P = () => Nova.profile();
   const CONDS = () => (window.NOVIA_CONDITIONS || []).map(c => ({id:c.id, ar:c.name_ar, en:c.name_en}));
   const GOALS = [['lose',L('تخسيس','Lose weight')],['gain',L('زيادة وزن','Gain weight')],['sugar',L('تنظيم السكر','Blood sugar control')],['general',L('صحة عامة','General health')]];
-  const PLANS = [['month',L('متابعة شهرية — ٢٥٠ جنيه','Monthly follow-up — 250 EGP')],['quarter',L('متابعة ٣ شهور — ٦٥٠ جنيه','3-month follow-up — 650 EGP')]];
+  const PLANS = () => [['month', L('متابعة شهرية — ','Monthly follow-up — ')+Region.priceText()],['quarter', L('متابعة ٣ شهور — ','3-month follow-up — ')+Region.quarterText()]];
 
   window.Views.book = function(){
     const p = P();
@@ -17,7 +17,7 @@
           <div class="field"><label>${L('الطول (سم)','Height (cm)')}</label><input name="height" type="number" min="120" max="220" required value="${p.heightCm||''}"></div>
           <div class="field"><label>${L('الهدف','Goal')}</label><select name="goal">${GOALS.map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></div>
         </div>
-        <div class="field"><label>${L('الخطة المطلوبة','Plan')}</label><select name="plan">${PLANS.map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></div>
+        <div class="field"><label>${L('الخطة المطلوبة','Plan')}</label><select name="plan">${PLANS().map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></div>
         <div class="field"><label>${L('عندك أي من الحالات دي؟ (اختياري)','Any of these conditions? (optional)')}</label>
           <div class="chips">${CONDS().map(c=>`<button type="button" class="chip" data-act="bookCond" data-k="${c.id}">${esc(c.ar)}</button>`).join('')}</div>
         </div>
@@ -67,7 +67,7 @@
       if (!height || height < 120 || height > 220) return toast(L('الطول مش منطقي','That height looks off'));
       const p = P();
       const goalLabel = (GOALS.find(g=>g[0]===form.goal.value)||[,''])[1];
-      const planLabel = (PLANS.find(g=>g[0]===form.plan.value)||[,''])[1];
+      const planLabel = (PLANS().find(g=>g[0]===form.plan.value)||[,''])[1];
       const condNames = BOOKCONDS.map(id => (CONDS().find(c=>c.id===id)||{}).ar).filter(Boolean);
       const lines = [
         L('مرحبًا د. أمنية، عايزة أحجز متابعة تغذية من تطبيق Novia.','Hello Dr. Omnia, I would like to book a nutrition follow-up from the Novia app.'),

@@ -105,7 +105,7 @@
       ${(c.sources||[]).length? `<div class="row wrap" style="gap:6px;margin-bottom:12px"><span class="small">${L('المصادر:','Sources:')}</span>${c.sources.map(s=>`<span class="pill mute">${esc(s)}</span>`).join('')}</div>`:''}
       <div class="card">
         <h3 style="margin:0 0 6px">${L('عايزة خطة على حالتك؟','Want a plan for your case?')}</h3>
-        <p class="small" style="margin:0 0 10px">${L('٢٥٠ جنيه بدل ٣٥٠ — خطة على أكلك ومتابعة أسبوعية.','250 instead of 350 EGP — a plan on your own food and a weekly follow-up.')}</p>
+        <p class="small" style="margin:0 0 10px">${Region.priceText()} — ${L('خطة على أكلك ومتابعة أسبوعية.','a plan on your own food and a weekly follow-up.')}</p>
         <a class="btn primary block" href="#/book">${L('احجزي متابعة','Book a follow-up')}</a>
       </div>`;
   };

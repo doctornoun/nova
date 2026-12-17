@@ -2,6 +2,7 @@
 (function(){
   const P = () => Nova.profile();
   let TAB = 'programs', FG = 'all', FL = 'all';
+  window.__tabFit = k => { TAB = k; render(); };
   const exById = (id) => NOVA_EX.find(e=>e.id===id);
   const GROUPS = [['all',L('الكل','All')],['legs',L('رجل','Legs')],['glutes',L('مؤخرة','Glutes')],['chest',L('صدر','Chest')],['back',L('ضهر','Back')],['shoulders',L('كتاف','Shoulders')],['arms',L('دراعات','Arms')],['core',L('بطن','Core')],['cardio',L('كارديو','Cardio')],['mobility',L('مرونة','Mobility')]];
   const LEVELS = [['all',L('الكل','All')],['beginner',L('مبتدئ','Beginner')],['intermediate',L('متوسط','Intermediate')],['advanced',L('متقدم','Advanced')]];

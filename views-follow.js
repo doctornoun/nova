@@ -73,7 +73,7 @@
         </div>
         <div class="card" style="margin-top:12px">
           <h3 style="margin:0 0 6px">${L('مش مفعّلة؟','Not active?')}</h3>
-          <p class="small">${L('المتابعة ٢٥٠ جنيه بدل ٣٥٠ للشهر، أو ٦٥٠ لـ٣ شهور. الحجز والدفع على واتساب.','Follow-up is 250 instead of 350 EGP a month, or 650 for 3 months. Booking and payment are on WhatsApp.')}</p>
+          <p class="small">${L('المتابعة ','Follow-up: ')}${Region.priceText()} · ${Region.quarterText()}. ${Region.payNote()}</p>
           <a class="btn primary block" style="margin-top:8px" href="#/book">${L('احجزي متابعة','Book a follow-up')}</a>
         </div>`;
     }

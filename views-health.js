@@ -153,7 +153,12 @@
   window.setHealthTab = (t)=>{ TAB = t; };
 
   Object.assign(window.Actions, {
-    tab(t){ if(t.startsWith('health:')){ setHealthTab(t.split(':')[1]); render(); } },
+    tab(t){
+      if (t.startsWith('health:')){ setHealthTab(t.split(':')[1]); render(); return; }
+      if (t.startsWith('nut:') && window.__tabNut){ window.__tabNut(t.split(':')[1]); return; }
+      if (t.startsWith('fit:') && window.__tabFit){ window.__tabFit(t.split(':')[1]); return; }
+      if (t.startsWith('mkt:') && window.__tabMkt){ window.__tabMkt(t.split(':')[1]); return; }
+    },
     toggleCond(k){
       const p = P(); const i = p.conditions.indexOf(k);
       if (i>=0) p.conditions.splice(i,1); else p.conditions.push(k);
