@@ -268,3 +268,5 @@ input[type=checkbox],input[type=radio]{width:auto}
 
 /* hidden must win over component display rules */
 [hidden]{display:none!important}
+.btn svg,.btn a svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;flex:0 0 auto}
+.tile .ic svg{width:20px;height:20px}

@@ -159,6 +159,7 @@
       <div class="card" style="margin-top:12px">
         <h3>${L('عن التطبيق','About')}</h3>
         <p class="small">${L('NOVA WELLNESS — نسخة مجانية بالكامل، بيانات محلية، بدون أي دفع إلكتروني. المحتوى تعليمي ومش تشخيص أو وصفة.','NOVA WELLNESS — a completely free build with local data and no online payment. Content is educational, not a diagnosis or prescription.')}</p>
+        <p class="small" style="margin-top:6px;opacity:.85">${L('التطبيق ده مستقل عن موقع Be Fit Nova Wellness (befit-habits-eg.github.io/nova-wellness-omnia) — الاتنين لنفس الشخص، وكل واحد ليه غرضه: ده منظومة صحية، وده موقع الكورسات والمتابعة.','This app is separate from the Be Fit Nova Wellness site (befit-habits-eg.github.io/nova-wellness-omnia). Both belong to the same person and serve different purposes: this one is a health system, that one is the courses and follow-up site.')}</p>
         <div class="row" style="margin-top:8px"><button class="btn sm" data-act="nav" data-to="plans">${L('خطط المتابعة','Follow-up plans')}</button></div>
       </div>`;
   };
