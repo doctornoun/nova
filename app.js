@@ -320,7 +320,7 @@
   /* ---------- router ---------- */
   const ROUTES = {
     home, more, plans:()=>Views.plans(), report:()=>Views.report(), codes:()=>Views.codes(),
-    book:()=>Views.book(), why:()=>Views.why(), conditions:()=>Views.conditions(), follow:()=>Views.follow(),
+    book:()=>Views.book(), why:()=>Views.why(), conditions:()=>Views.conditions(), follow:()=>Views.follow(), tools:()=>Views.tools(),
     admin:()=>Views.admin(), profile:()=>Views.profile(), health:()=>Views.health(),
     nutrition:()=>Views.nutrition(), fitness:()=>Views.fitness(), market:()=>Views.market(),
     education:()=>Views.education(), assistant:()=>Views.assistant(), telehealth:()=>Views.telehealth(),
@@ -344,6 +344,7 @@
     let body;
     if (route === 'article') body = Views.article(param);
     else if (route === 'cond') body = Views.cond(param);
+    else if (route === 'tool') body = Views.tool(param);
     else if (route === 'program') body = Views.program(param);
     else body = (ROUTES[route] || home)();
     const active = route || 'home';
