@@ -245,7 +245,7 @@ input[type=checkbox],input[type=radio]{width:auto}
 .notice.info{background:rgba(125,211,252,.08);border-color:rgba(125,211,252,.28);color:var(--text)}
 .notice.warn{background:rgba(244,184,96,.08);border-color:rgba(244,184,96,.3);color:var(--text)}
 .notice.bad{background:rgba(242,109,109,.09);border-color:rgba(242,109,109,.32);color:var(--text)}
-.notice b{color:#fff}
+.notice b{color:inherit}
 .local-note{display:flex;gap:8px;align-items:flex-start;font-size:.76rem;color:var(--text-dim);
   border:1px dashed var(--line-2);border-radius:12px;padding:10px 12px;margin-top:14px}
 .local-note svg{width:15px;height:15px;stroke:var(--text-dim);fill:none;stroke-width:1.8;flex:0 0 auto;margin-top:2px}
