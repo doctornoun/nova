@@ -274,6 +274,7 @@
       ['conditions','تغذية حسب الحالة','سكري، ضغط، كوليسترول، تكيس','nutrition','nutrition']
     ]],
     ['المتابعة','Follow-up',[
+      ['follow','متابعتي','كودك وحالة متابعتك','heart','plans'],
       ['plans','خطط المتابعة','٢٥٠ و٦٥٠ جنيه','heart','plans']
     ]],
     ['حسابي','Account',[
@@ -319,7 +320,7 @@
   /* ---------- router ---------- */
   const ROUTES = {
     home, more, plans:()=>Views.plans(), report:()=>Views.report(), codes:()=>Views.codes(),
-    book:()=>Views.book(), why:()=>Views.why(), conditions:()=>Views.conditions(),
+    book:()=>Views.book(), why:()=>Views.why(), conditions:()=>Views.conditions(), follow:()=>Views.follow(),
     admin:()=>Views.admin(), profile:()=>Views.profile(), health:()=>Views.health(),
     nutrition:()=>Views.nutrition(), fitness:()=>Views.fitness(), market:()=>Views.market(),
     education:()=>Views.education(), assistant:()=>Views.assistant(), telehealth:()=>Views.telehealth(),

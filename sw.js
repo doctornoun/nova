@@ -1,9 +1,10 @@
-const CACHE = 'nova-v17';
+const CACHE = 'nova-v18';
 const FILES = [
   './', './index.html', './manifest.webmanifest',
   './app.css', './i18n.js', './store.js', './pack-foods.js', './pack-content.js', './pack-conditions.js', './views-book.js', './data.js', './content.js',
   './views-health.js', './views-nutrition.js', './views-fitness.js', './views-more.js', './views-market.js',
-  './views-owner.js', './modals.js', './onboarding.js', './app.js',
+  './views-owner.js', './views-conditions.js', './views-lock.js', './views-follow.js', './modals.js', './onboarding.js', './app.js',
+  './fonts/plex-arabic-400.woff2','./fonts/plex-arabic-600.woff2','./fonts/plex-arabic-700.woff2','./fonts/plex-latin-400.woff2','./fonts/plex-latin-600.woff2','./fonts/plex-latin-700.woff2',
   './icon.svg', './icon-mono.svg', './icon-192.png', './icon-512.png', './og.png'
 ];
 self.addEventListener('install', e => {

@@ -134,11 +134,26 @@
     return `${pageHead(L('أكواد المتابعة','Follow-up codes'), L('كل بروفايل على الجهاز ده واخد كود — ده اللي بتوصلك بيه الطلبات.','Every profile on this device has a code — that is how requests reach you.'))}
       <div class="notice info">${L('الصفحة دي محلية على الجهاز ده. الأكواد بتتولد أول ما البروفايل يتعمل، وبتتبعت لك جوه رسالة الواتساب. لو عايزة تجمعي أكواد كل المستخدمين، خلي كل واحدة تبعت الكود في رسالتها.','This page is local to this device. Codes are created when a profile is made and travel inside the WhatsApp message. To collect every user’s code, ask them to send it with their message.')}</div>
       <div class="card" style="margin-top:12px"><h3>${L('الأكواد','Codes')}</h3><div class="list" style="margin-top:10px">${rows}</div></div>
+      <div class="card" style="margin-top:12px"><h3>${L('أكواد التفعيل النهاردة','Activation codes for today')}</h3>
+        <p class="small">${L('كل كود بيشتغل على الجهاز بتاع صاحبة البروفايل بس، وبيتحسب من كودها. ابعتيه لها بعد الدفع.','Each code only works on that profile’s device and is derived from its own code. Send it after payment.')}</p>
+        <div style="margin-top:10px">${Nova.state.profiles.map(p=>{
+          const pc = refCode(p);
+          const m = Follow.makeCode(pc, 'M', Follow.today());
+          const q = Follow.makeCode(pc, 'Q', Follow.today());
+          const st = p.follow && p.follow.end ? p.follow.end : null;
+          return `<div class="item" style="display:block">
+            <div class="row between"><b>${esc(p.name||L('بدون اسم','No name'))}</b><small>${esc(pc)}${st? ' · '+L('مفعّلة لحد ','active to ')+dstr(st):''}</small></div>
+            <div class="row between" style="margin-top:8px;gap:10px;flex-wrap:wrap"><code style="direction:ltr;display:inline-block;font-size:.95rem">${esc(m)}</code><button class="btn sm" data-act="copyText" data-t="${esc(m)}">${L('نسخ شهر','Copy month')}</button></div>
+            <div class="row between" style="margin-top:8px;gap:10px;flex-wrap:wrap"><code style="direction:ltr;display:inline-block;font-size:.95rem">${esc(q)}</code><button class="btn sm" data-act="copyText" data-t="${esc(q)}">${L('نسخ ٣ شهور','Copy 3 months')}</button></div>
+          </div>`;
+        }).join('') || `<div class="empty">${L('مفيش بروفايلات','No profiles')}</div>`}</div>
+      </div>
       <div class="card" style="margin-top:12px"><h3>${L('إزاي الكود يشتغل؟','How a code works')}</h3>
         <ol class="prose" style="padding-inline-start:20px">
           <li>${L('المستخدمة تفتح التطبيق وتعمل بروفايل، فيطلع لها كود زي NOVA-7K2P.','A user opens the app, creates a profile, and gets a code like NOVA-7K2P.')}</li>
           <li>${L('لما تضغط «احجزي متابعة»، الكود بيتبعت جوه رسالة الواتساب مع بياناتها.','When she taps “Book a follow-up”, the code travels inside the WhatsApp message with her details.')}</li>
           <li>${L('انتي بتحددي الخصم وقت الرد. التطبيق مش بيحسب خصم أوتوماتيك.','You decide the discount when you reply. The app never applies a discount automatically.')}</li>
+          <li>${L('بعد الدفع، ابعتي لها كود التفعيل من الكارت اللي فوق. هي بتكتبه في «متابعتي» فيتفعّل على جهازها.','After payment, send her an activation code from the card above. She types it in “My follow-up” and it activates on her device.')}</li>
         </ol></div>`;
   };
 
