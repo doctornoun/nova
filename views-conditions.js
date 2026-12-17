@@ -90,7 +90,7 @@
         ${(c.summary_ar||'').split('\n').filter(Boolean).map(p=>`<p style="margin:0 0 8px">${esc(p)}</p>`).join('')}
       </div>
       <div class="notice warn">${L('ده توعية عامة، مش خطة علاج، وخطتك بتتحدد مع دكتورك.','This is general education, not a treatment plan; your plan is set with your doctor.')}</div>
-      ${isKidney? `<div class="notice bad" style="margin-top:10px"><b>${L('انتباه','Careful')}</b><br>${L('في أمراض الكلى البوتاسيوم والفوسفور والسوائل ممكن تكون خطيرة. ممنوع تعملي دايت لوحدك — لازم دكتور كلى يحدد الكميات.','With kidney disease, potassium, phosphorus and fluids can be dangerous. Never diet on your own — a kidney doctor must set the amounts.')}</div>`:''}
+      ${isKidney? `<div class="notice bad" style="margin-top:10px"><b style="color:inherit">${L('انتباه: ','Careful: ')}</b>${L('في أمراض الكلى البوتاسيوم والفوسفور والسوائل ممكن تكون خطيرة. ممنوع تعملي دايت لوحدك — لازم دكتور كلى يحدد الكميات.','With kidney disease, potassium, phosphorus and fluids can be dangerous. Never diet on your own — a kidney doctor must set the amounts.')}</div>`:''}
       <div style="margin-top:12px">
         ${listCard(L('كلي أكتر','Eat more'), c.eat_more_ar)}
         ${listCard(L('باعتدال — مش كل يوم','In moderation'), c.moderate_ar, L('دي مش ممنوعة، بس الكمية والتكرار بيفرقوا.','Not banned, but amount and frequency matter.'))}
