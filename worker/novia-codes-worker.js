@@ -80,6 +80,9 @@ export default {
         if (request.method === 'POST' && action === 'ping') return ok({ admin: true });
         if (request.method === 'GET' && action === 'apps') return await adminListApps(env);
         if (request.method === 'POST' && action === 'apps') return await adminCreateApp(request, env);
+        if (request.method === 'GET' && action === 'github/repos') return await adminGithubRepos(env);
+        if (request.method === 'GET' && action === 'settings') return await adminGetSettings(request, env, url);
+        if (request.method === 'POST' && action === 'settings') return await adminSetSettings(request, env);
         if (request.method === 'GET' && action === 'codes') return await adminListCodes(request, env, url);
         if (request.method === 'POST' && action === 'codes') return await adminCreateCode(request, env);
         if (request.method === 'POST' && action === 'revoke') return await adminRevoke(request, env);
@@ -443,7 +446,7 @@ async function adminListApps(env) {
     const meta = await ensureAppMeta(env, id);
     const codes = await codesForApp(env, id);
     const trials = (await listKeys(env, 'app:' + id + ':trial:')).length;
-    apps.push({ id: id, name: meta.name || id, createdAt: meta.createdAt || null, stats: statsFor(codes), trials: trials });
+    apps.push({ id: id, name: meta.name || id, createdAt: meta.createdAt || null, repo: meta.repo || null, url: meta.url || null, stats: statsFor(codes), trials: trials });
   }
   apps.sort(function (a, b) { return String(a.createdAt || '').localeCompare(String(b.createdAt || '')); });
   return ok({ apps: apps });
@@ -458,6 +461,11 @@ async function adminCreateApp(request, env) {
   const existing = await getJSON(env, kMeta(id));
   if (existing) return fail('app_exists', 'فيه تطبيق بالاسم ده', 409);
   const meta = { id: id, name: name, createdAt: new Date().toISOString() };
+  const repo = String(body.repo || '').trim().slice(0, 100);
+  if (repo) {
+    meta.repo = repo;
+    meta.url = 'https://' + repo.split('/')[0] + '.github.io/' + repo.split('/')[1] + '/';
+  }
   await putJSON(env, kMeta(id), meta);
   await addLog(env, { type: 'app_created', app: id, name: name });
   return ok({ app: meta });
@@ -724,4 +732,56 @@ async function migrateLegacyKeys(env) {
   }
 
   await env.NOVIA_KV.put('maint:migrate-apps-v1', new Date().toISOString());
+}
+
+/* --------------------------- github + settings -------------------------- */
+
+/** Her GitHub repos. Uses GITHUB_TOKEN when set (private repos), else the public API. */
+async function adminGithubRepos(env) {
+  const headers = { 'user-agent': 'noon-admin', 'accept': 'application/vnd.github+json' };
+  const user = env.GITHUB_USER || 'doctornoun';
+  let url;
+  if (env.GITHUB_TOKEN) {
+    headers['authorization'] = 'Bearer ' + env.GITHUB_TOKEN;
+    url = 'https://api.github.com/user/repos?per_page=100&sort=updated&affiliation=owner';
+  } else {
+    url = 'https://api.github.com/users/' + user + '/repos?per_page=100&sort=updated';
+  }
+  const res = await fetch(url, { headers: headers });
+  if (!res.ok) return fail('github_error', 'GitHub رد ' + res.status, 502);
+  const list = await res.json();
+  const repos = (Array.isArray(list) ? list : []).map(function (r) {
+    const owner = (r.full_name || '').split('/')[0] || user;
+    return {
+      name: r.name,
+      full_name: r.full_name,
+      private: !!r.private,
+      description: r.description || '',
+      updated_at: r.updated_at,
+      url: 'https://' + owner + '.github.io/' + r.name + '/'
+    };
+  });
+  return ok({ repos: repos, source: env.GITHUB_TOKEN ? 'token' : 'public' });
+}
+
+/** Per-app settings blob (content control lives here later). */
+async function adminGetSettings(request, env, url) {
+  const app = appFrom(request, url, null);
+  if (!(await appExists(env, app))) return fail('app_not_found', 'التطبيق مش موجود', 404);
+  const settings = await getJSON(env, 'app:' + app + ':settings');
+  return ok({ app: app, settings: settings || {} });
+}
+
+async function adminSetSettings(request, env) {
+  const body = await readBody(request);
+  const app = appFrom(request, null, body);
+  if (!(await appExists(env, app))) return fail('app_not_found', 'التطبيق مش موجود', 404);
+  const settings = body.settings;
+  if (settings == null || typeof settings !== 'object' || Array.isArray(settings)) {
+    return fail('settings_invalid', 'الإعدادات لازم تكون JSON object', 400);
+  }
+  if (JSON.stringify(settings).length > 20000) return fail('settings_too_big', 'الإعدادات كبيرة', 413);
+  await putJSON(env, 'app:' + app + ':settings', settings);
+  await addLog(env, { type: 'app_settings_saved', app: app });
+  return ok({ app: app, settings: settings });
 }
