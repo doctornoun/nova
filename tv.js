@@ -214,3 +214,11 @@ const themeName = k => ({
 
 
 /* loader: remind4 */
+
+/* ---- follow-up calendar (meds, meals, standalone reminders) ---- */
+(function(){
+  if(window.NovaCal) return;
+  var s=document.createElement('script');
+  s.src='cal.js?v=1'; s.defer=true;
+  document.body.appendChild(s);
+})();
