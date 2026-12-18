@@ -139,6 +139,14 @@
       <div class="field"><label for="cName">اسم العميلة</label><input id="cName" placeholder="منى أحمد"></div>
       <div class="field"><label for="cPhone">رقم التليفون</label><input id="cPhone" inputmode="tel" placeholder="01060713242"></div>
       <div class="field"><label for="cNote">ملاحظة (اختياري)</label><input id="cNote" placeholder="متابعة شهر · مدفوع"></div>
+      <div class="field"><label for="cDays">مدة الكود</label>
+        <select id="cDays">
+          <option value="30">٣٠ يوم</option>
+          <option value="14">١٤ يوم</option>
+          <option value="90">٣ شهور</option>
+          <option value="0">بدون حد</option>
+        </select>
+      </div>
       <button class="btn btn-primary" id="createBtn" style="width:100%">اعملي كود</button>
       <div class="newbox" id="newBox">
         <div style="text-align:center;font-size:.76rem;color:var(--dim)">كود <span id="newName"></span></div>
@@ -323,6 +331,13 @@
       var st = c.status||'unused';
       var chip = st==='active'?'<span class="chip active">مفعّل</span>':st==='revoked'?'<span class="chip revoked">ملغي</span>':'<span class="chip unused">لسه</span>';
       var wa = waPhone(c.phone);
+      var left = '';
+      if (c.expiresAt) {
+        var daysLeft = Math.ceil((new Date(c.expiresAt).getTime() - Date.now()) / 86400000);
+        left = daysLeft > 0 ? ('<div>باقي: ' + daysLeft + ' يوم (لحد ' + fmt(c.expiresAt) + ')</div>') : '<div style="color:#FFB4B4">خلصت المدة</div>';
+      } else if (st === 'active') {
+        left = '<div>بدون حد</div>';
+      }
       var msg = 'أهلاً '+(c.name||'')+'، ده كودك في تطبيق '+state.app.name+': '+c.code+' — افتحي التطبيق واكتبي الكود. الكود ليكي لوحدك وبيتفعّل على موبايل واحد.';
       return '<div class="item" data-code="'+esc(c.code)+'">'+
         '<div class="top"><div class="grow"><div class="nm2">'+esc(c.name||'بدون اسم')+' <span class="code" style="margin-inline-start:6px">'+esc(c.code)+'</span></div>'+
@@ -331,12 +346,14 @@
           '<div>اتعمل: '+fmt(c.createdAt)+'</div>'+
           (c.activatedAt?'<div>اتفعّل: '+fmt(c.activatedAt)+'</div>':'')+
           (c.deviceId?'<div>الجهاز: '+esc(c.deviceLabel||'موبايل')+'</div>':'')+
+          left+
           (c.note?'<div>ملاحظة: '+esc(c.note)+'</div>':'')+
         '</div></div>'+chip+'</div>'+
         '<div class="actions">'+
           '<button class="btn btn-ghost btn-sm" data-act="copy">نسخ</button>'+
           (wa?'<a class="btn btn-ghost btn-sm" target="_blank" rel="noopener" href="https://wa.me/'+wa+'?text='+encodeURIComponent(msg)+'">واتساب</a>':'')+
           (st!=='revoked'?'<button class="btn btn-danger btn-sm" data-act="revoke">إلغاء</button>':'<button class="btn btn-ghost btn-sm" data-act="restore">رجّع</button>')+
+          '<button class="btn btn-ghost btn-sm" data-act="extend">＋٣٠ يوم</button>'+
           (c.deviceId?'<button class="btn btn-ghost btn-sm" data-act="unbind">فك الربط</button>':'')+
           '<button class="btn btn-ghost btn-sm" data-act="delete">حذف</button>'+
         '</div></div>';
@@ -354,6 +371,7 @@
     if(act==='restore'){ api('/api/admin/unbind',{body:body}).then(function(r){ toast(r&&r.ok?'رجع متاح':'معرفتش'); loadCodes(); }); return; }
     if(act==='unbind'){ if(!confirm('تفكي الكود من الجهاز؟')) return; api('/api/admin/unbind',{body:body}).then(function(r){ toast(r&&r.ok?'اتفك':'معرفتش'); loadCodes(); }); return; }
     if(act==='delete'){ if(!confirm('تحذفي الكود نهائي؟')) return; api('/api/admin/delete',{body:body}).then(function(r){ toast(r&&r.ok?'اتحذف':'معرفتش'); loadCodes(); }); return; }
+    if(act==='extend'){ api('/api/admin/extend',{body:{app:state.app.id,code:code,days:30}}).then(function(r){ toast(r&&r.ok?'اتمدد ٣٠ يوم':'معرفتش'); loadCodes(); }); return; }
   });
 
   $('createBtn').onclick = function(){
@@ -361,7 +379,7 @@
     if(!name){ toast('اكتبي اسم العميلة'); return; }
     if(phone.replace(/[^0-9]/g,'').length < 8){ toast('رقم التليفون ناقص'); return; }
     $('createBtn').disabled = true;
-    api('/api/admin/codes',{body:{app:state.app.id,name:name,phone:phone,note:note}}).then(function(r){
+    api('/api/admin/codes',{body:{app:state.app.id,name:name,phone:phone,note:note,days:Number($('cDays').value)}}).then(function(r){
       $('createBtn').disabled = false;
       if(!r||!r.ok){ toast((r&&r.message)||'معرفتش أعمل الكود'); return; }
       var c = r.code;
