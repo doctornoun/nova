@@ -1,4 +1,4 @@
-remind3.js/* NOVA — TV skin extras: install banner, theme sheet, remote-style grid navigation */
+/* NOVA — TV skin extras: install banner, theme sheet, remote-style grid navigation */
 (function(){
  const THEMES = [
  ['sky', ['#2E7BE6','#8EC5FF','#FFFFFF']],
@@ -26,35 +26,35 @@ const themeName = k => ({
  const isAndroid = () => /Android/i.test(navigator.userAgent);
 
  function stepsHtml(){
- const box = (t) => \` ${t} \`;
- if (isIOS()) return \`
+ const box = (t) => ` ${t} `;
+ if (isIOS()) return `
  ${L('آيفون مش بيثبت التطبيقات من زر جوه الصفحة. الخطوات من Safari:','iPhone cannot install from a button inside the page. From Safari:')} 
  
  ${L('افتحي اللينك في Safari (مش من داخل إنستجرام أو فيسبوك).','Open the link in Safari (not inside Instagram or Facebook).')} 
  ${L('دوسي على زر المشاركة ⬆️ تحت.','Tap the Share button at the bottom.')} 
  ${L('اختاري «إضافة إلى الشاشة الرئيسية».','Choose “Add to Home Screen”.')} 
  ${L('دوسي «إضافة» — الأيقونة هتنزل على شاشتك.','Tap “Add” and the icon lands on your home screen.')} 
- \`;
- if (isAndroid()) return \`
+ `;
+ if (isAndroid()) return `
  ${L('المتصفح لسه ماخلّاش الزر يشتغل لوحده. أسهل طريقة:','The browser has not offered the automatic prompt yet. Easiest way:')} 
  
  ${L('افتحي اللينك في Chrome.','Open the link in Chrome.')} 
  ${L('دوسي على النقط التلاتة ⋮ فوق.','Tap the three dots ⋮ at the top.')} 
  ${L('اختاري «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».','Choose “Install app” or “Add to Home screen”.')} 
- \` + box(L('لو الزر ظهر تاني في الشريط، دوسي عليه وهو بيثبت لوحده.','If the banner button appears again, tap it and it installs by itself.'));
- return \`
+ ` + box(L('لو الزر ظهر تاني في الشريط، دوسي عليه وهو بيثبت لوحده.','If the banner button appears again, tap it and it installs by itself.'));
+ return `
  ${L('التثبيت متاح من متصفح الكمبيوتر أو الموبايل. لو الزر مش شغال:','Installing works from a desktop or mobile browser. If the button is not active:')} 
  
  ${L('افتحي اللينك في Chrome أو Edge.','Open the link in Chrome or Edge.')} 
  ${L('في شريط العنوان فيه أيقونة تثبيت ⊕ أو من القايمة «تثبيت التطبيق».','Look for the install icon in the address bar, or “Install app” in the menu.')} 
- \`;
+ `;
  }
 
  function helpModal(){
- openModal(\` ${L('تثبيت التطبيق','Install the app')} 
+ openModal(` ${L('تثبيت التطبيق','Install the app')} 
  ✕ 
  ${stepsHtml()}
- ${L('تمام','Got it')} \`);
+ ${L('تمام','Got it')} `);
  }
 
  async function doInstall(){
@@ -76,11 +76,11 @@ const themeName = k => ({
  if (document.getElementById('installBar')) return;
  const d = document.createElement('div');
  d.id = 'installBar'; d.className = 'install-bar'; d.hidden = true;
- d.innerHTML = \` ${ICON_DL} 
+ d.innerHTML = ` ${ICON_DL} 
  ${L('ثبّت التطبيق','Install the app')} 
  ${L('أيقونة على شاشتك · يفتح أسرع · ويشتغل من غير نت','An icon on your screen · opens faster · works offline')} 
  ${L('ثبّت دلوقتي','Install now')} 
- ✕ \`;
+ ✕ `;
  document.body.insertBefore(d, document.body.firstChild);
  d.querySelector('#ibBtn').addEventListener('click', doInstall);
  d.querySelector('#ibX').addEventListener('click', () => {
@@ -98,16 +98,16 @@ const themeName = k => ({
  /* ---------- theme sheet ---------- */
  function themeSheet(){
  const cur = (window.Nova && Nova.state && Nova.state.theme) || 'light';
- openModal(\` ${L('الثيم','Theme')} 
+ openModal(` ${L('الثيم','Theme')} 
  ✕ 
  ${L('ستة ثيمات — نفس الشكل ونفس الأقسام، الألوان بس هي اللي بتتغير. اختيارك بيتحفظ على الجهاز.','Six themes — same layout and sections, only the colours change. Your pick is saved on this device.')} 
  
- ${THEMES.map(([k, sw]) => \` 
- ${sw.map(c=>\` \`).join('')} 
+ ${THEMES.map(([k, sw]) => ` 
+ ${sw.map(c=>` `).join('')} 
  ${themeName(k)} ${cur===k?L('مختار','Selected'):L('دوسي للتغيير','Tap to switch')} 
- \`).join('')}
+ `).join('')}
  
- ${L('تمام','Done')} \`);
+ ${L('تمام','Done')} `);
  }
 
  window.Actions = window.Actions || {};
