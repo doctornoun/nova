@@ -29,7 +29,7 @@
  *   cron (every 5 min)          sends due reminders (Cairo time)
  */
 
-import { sendPush, dueReminders, cairoNow, pruneSent } from './push.js';
+import { sendPush, dueReminders, cairoNow, pruneSent, sanitizeSettings } from './push.js';
 
 const VERSION = 1;
 const TRIAL_MS = 48 * 60 * 60 * 1000;           // 48 hours exactly
@@ -452,7 +452,8 @@ async function handleSubscribe(request, env) {
   const rec = {
     deviceId: deviceId,
     subscription: { endpoint: sub.endpoint, keys: { p256dh: sub.keys.p256dh, auth: sub.keys.auth } },
-    settings: body.settings || (old && old.settings) || {},
+    settings: sanitizeSettings(body.settings != null ? body.settings : (old && old.settings)),
+    settingsVersion: 2,
     createdAt: (old && old.createdAt) || now,
     updatedAt: now,
     lastSent: (old && old.lastSent) || {},
@@ -488,7 +489,12 @@ async function handlePushTest(request, env) {
   return ok({ sent: res.ok, status: res.status, detail: res.text || '' });
 }
 
+// نص الإشعار ثابت هنا — مفيش أي نص جاي من العميل
+const PUSH_TITLE = 'نوفيا';
+const PUSH_BODY = 'وقت تذكيرك';
+
 async function runReminders(env) {
+  await purgeLegacyPush(env);
   const now = cairoNow();
   const keys = [];
   let cursor = undefined;
@@ -511,8 +517,8 @@ async function runReminders(env) {
     for (const reminder of due) {
       if (sent[reminder.label]) continue;
       const res = await sendPush(env, rec.subscription, {
-        title: reminder.title,
-        body: reminder.body,
+        title: PUSH_TITLE,
+        body: PUSH_BODY,
         tag: reminder.tag,
         url: './'
       }, { ttl: 3600, urgency: 'normal', topic: reminder.tag });
@@ -531,4 +537,24 @@ async function runReminders(env) {
       await putJSON(env, key, rec);
     }
   }
+}
+
+/**
+ * One-time cleanup: removes subscriptions saved before the settings
+ * whitelist existed. Keys are deleted without reading their content.
+ */
+async function purgeLegacyPush(env) {
+  const done = await env.NOVIA_KV.get('maint:purge-push-v1');
+  if (done) return;
+  const names = [];
+  let cursor = undefined;
+  do {
+    const page = await env.NOVIA_KV.list({ prefix: 'push:', cursor: cursor });
+    for (const k of page.keys) names.push(k.name);
+    cursor = page.list_complete ? undefined : page.cursor;
+  } while (cursor);
+  for (const name of names) {
+    await env.NOVIA_KV.delete(name);
+  }
+  await env.NOVIA_KV.put('maint:purge-push-v1', new Date().toISOString());
 }
