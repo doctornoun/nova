@@ -109,6 +109,9 @@
 
   <!-- home: apps -->
   <div id="homeView" style="display:none">
+    <div class="row" style="justify-content:flex-end;margin-bottom:8px">
+      <button class="btn btn-ghost btn-sm" id="syncBtn">⟳ حدّثي القايمة</button>
+    </div>
     <div class="grid" id="appsGrid"></div>
     <div class="card" id="addAppCard" style="display:none">
       <div style="font-weight:800;margin-bottom:8px">تطبيقاتك على جيتهاب</div>
@@ -195,11 +198,32 @@
     try{ return d.toLocaleString('ar-EG',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}); }catch(e){ return iso.slice(0,16).replace('T',' '); } }
   function waPhone(p){ var d=String(p||'').replace(/[^0-9]/g,''); if(d.indexOf('00')===0)d=d.slice(2); if(d.indexOf('0')===0)d='20'+d.slice(1); return d; }
   function copy(text){ if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(text).then(function(){toast('اتنسخ');},function(){toast('انسخي بنفسك');}); } else toast('انسخي بنفسك'); }
-  function icon(id){ if(id==='novia') return '🩺'; if(id.indexOf('nova')===0) return '🌿'; return '📱'; }
+  function icon(id){
+    var map = {
+      novia:'🩺', nova:'🩺', 'nova-wellness':'🌿', 'nova-wellness-omnia':'🌿', balsam:'🌸',
+      hanin:'📻', 'noon-studio':'🎬', 'nova-studio':'🎬', basair:'🕌', 'nour-al-itra':'🕯️',
+      'bini-wa-baynak':'💬', aurora:'✨', 'bab-al-hawaij':'🚪', mishkat:'📖',
+      'mishkat-al-arefin':'📖', 'noon-diary':'📔', noun:'🗒️', 'nova-clinic':'🏥',
+      nabra:'🎙️', 'nova-followup':'📋', hikayati:'📚', 'biology-reviews':'🧬',
+      'be-healthy-clinic-demo':'🏥', 'daftar-noon':'📒'
+    };
+    return map[id] || '📱';
+  }
 
   /* ---------- login ---------- */
   function showLogin(){ $('loginView').style.display='block'; $('homeView').style.display='none'; $('appView').style.display='none'; $('logoutBtn').style.display='none'; }
-  function afterLogin(){ $('loginView').style.display='none'; $('logoutBtn').style.display='block'; showHome(); }
+  function afterLogin(){ $('loginView').style.display='none'; $('logoutBtn').style.display='block'; syncApps(true); }
+
+  function syncApps(silent){
+    api('/api/admin/sync-apps',{body:{}}).then(function(r){
+      if(r&&r.ok){
+        if(!silent && r.added) toast('اتضاف '+r.added+' تطبيق');
+        else if(!silent) toast('القايمة محدّثة');
+      } else if(!silent) toast('مش عارفة أحدّث القايمة');
+      showHome();
+    }).catch(function(){ showHome(); });
+  }
+  $('syncBtn').onclick = function(){ syncApps(false); };
 
   $('loginBtn').onclick = function(){
     var k = $('adminKey').value.trim(); if(!k) return;
