@@ -488,3 +488,11 @@ html,body{max-width:100%;overflow-x:hidden}
 .install-bar .ib-txt b{overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .install-bar .ib-actions{flex:0 0 auto}
 .install-bar .ib-btn{flex:0 0 auto;white-space:nowrap}
+@media (max-width:480px){
+  .install-bar .ib-ic{display:none}
+  .install-bar .ib-in{flex:1 1 0;min-width:0}
+  .install-bar .ib-txt{flex:1 1 auto;min-width:0}
+  .install-bar .ib-txt b{font-size:14px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .install-bar .ib-btn{padding:10px 14px;font-size:13.5px;border-radius:12px}
+  .install-bar .ib-x{padding:6px 4px;font-size:14px}
+}
