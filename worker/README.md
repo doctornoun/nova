@@ -138,3 +138,64 @@ CORS مفتوح لأي origin (الموقع ساكن على GitHub Pages).
 - الأكواد عشوائية ٨ حروف من أبجدية من غير حروف متلخبطة (مفيش 0/O/1/I).
 - الكود بيتقفل على أول جهاز يفعّله؛ أي محاولة من جهاز تاني بترجع `code_used`.
 - التجربة محدودة بـ٨ تجارب لكل IP في اليوم، عشان محدش يعمل تجارب بلا نهاية.
+
+---
+
+## الإشعارات (Web Push / VAPID)
+
+**المفتاح العام (VAPID public key):**
+```
+BKSz5jEtdC0qO5HLGC9K6--v2B_LufAeuvOt8RSY_O-HFd45tGK6Frc7d8LOp81ZFOw9Jj8zZXmUnASy0MWxwao
+```
+بيتقدّم من السيرفر كمان: `GET /api/push/key` → `{ok:true, publicKey:"…", subject:"mailto:…"}`.
+المفتاح الخاص محفوظ كـSecret في الـWorker باسم `VAPID_PRIVATE` (JWK) — مش في الريبو.
+
+### الطلبات
+```http
+POST /api/subscribe
+{ "deviceId": "uuid-الجهاز",
+  "subscription": { "endpoint": "https://fcm.googleapis.com/…", "keys": { "p256dh": "…", "auth": "…" } },
+  "settings": { … } }
+→ { "ok": true, "id": "uuid-الجهاز", "settings": {…} }
+
+POST /api/unsubscribe   { "deviceId": "uuid" }        → { "ok": true, "removed": true }
+POST /api/push/test     { "deviceId": "uuid" }        → { "ok": true, "sent": true, "status": 200 }
+```
+`/api/subscribe` بيتنادى تاني لتحديث الإعدادات (نفس الـdeviceId).
+
+### شكل الإعدادات (settings)
+```json
+{
+  "water":    { "enabled": true, "everyHours": 2, "from": 8, "to": 22 },
+  "meds":     { "enabled": true, "times": [ { "time": "08:00", "name": "دوا الضغط" }, "20:00" ] },
+  "measure":  { "enabled": true, "weekday": 5, "time": "09:00" },
+  "calendar": { "enabled": true, "mode": "daily",
+                "everyDays": 2, "days": [1,3,5], "time": "10:00",
+                "title": "تذكير", "body": "عندك موعد النهاردة" }
+}
+```
+- `water.everyHours` من 1 لـ12، من `from` لـ`to` (بالساعات، توقيت مصر).
+- `measure.weekday`: 0 = الأحد … 5 = الجمعة.
+- `calendar.mode`: `daily` | `everyN` (كل `everyDays`) | `days` (أيام محددة `days`).
+
+### التوقيت والتنظيم
+- **Cron كل ٥ دقايق** (`*/5 * * * *` في `wrangler.toml`)، والحساب كله بتوقيت **Africa/Cairo** (بما فيه التوقيت الصيفي).
+- كل تذكير له مفتاح `type:التاريخ:الوقت` بيتخزن في `lastSent` جوه `push:<deviceId>` — فمفيش إشعارين لنفس الحاجة.
+- لو خدمة الإشعارات ردّت **404/410** (اشتراك ميت) → الاشتراك بيتحذف من KV فورًا.
+
+### التخزين
+- `push:<deviceId>` → `{ deviceId, subscription:{endpoint,keys}, settings, createdAt, updatedAt, lastSent, failCount }`
+
+### في التطبيق
+```html
+<script src="novia-push.js"></script>
+```
+```js
+await NoviaPush.subscribe(settings);     // إذن + اشتراك + حفظ على السيرفر
+await NoviaPush.sendSettings(settings);  // تحديث المواعيد
+await NoviaPush.test();                  // إشعار تجريبي
+await NoviaPush.unsubscribe();
+await NoviaPush.status();
+```
+`novia-push.js` بيسجّل service worker صغير في `push/push-sw.js` (scope `push/`) — **مش بيتعارض** مع `sw.js` بتاع التطبيق.
+صفحة تجربة جاهزة: https://doctornoun.github.io/nova/push/
