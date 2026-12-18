@@ -203,6 +203,6 @@ const themeName = k => ({
 (function(){
   if(window.NovaRemind) return;
   var s=document.createElement('script');
-  s.src='remind2.js'; s.defer=true;
+  s.src='remind3.js'; s.defer=true;
   document.body.appendChild(s);
 })();
