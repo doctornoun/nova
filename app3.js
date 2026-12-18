@@ -178,7 +178,7 @@
       <div class="brand">${brandMark()}<div>Novia<span class="sub">${L('صحتك على طريقتك','YOUR HEALTH, YOUR WAY')}</span></div></div>
       ${NAV.map(([r,label,ic])=>`<a href="#/${r}" class="${active===r?'active':''}">${icon(ic)}<span>${label}</span></a>`).join('')}
       <a href="#/plans" class="${active==='plans'?'active':''}">${icon('heart')}<span>${L('خطط المتابعة','Follow-up plans')}</span></a>
-      <div class="navfoot">${L('نسخة مجانية · البيانات على جهازك · مفيش دفع داخل التطبيق','Free build · data on your device · no in-app payment')}</div>
+      <div class="navfoot">${L('نسخة مجانية · البيانات الصحية على جهازك · مفيش دفع داخل التطبيق','Free build · health data on your device · no in-app payment')}</div>
     </aside>`;
   }
   function navMobile(active){
