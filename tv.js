@@ -76,11 +76,15 @@ const themeName = k => ({
  if (document.getElementById('installBar')) return;
  const d = document.createElement('div');
  d.id = 'installBar'; d.className = 'install-bar'; d.hidden = true;
- d.innerHTML = ` ${ICON_DL} 
- ${L('ثبّت التطبيق','Install the app')} 
- ${L('أيقونة على شاشتك · يفتح أسرع · ويشتغل من غير نت','An icon on your screen · opens faster · works offline')} 
- ${L('ثبّت دلوقتي','Install now')} 
- ✕ `;
+ d.innerHTML = `
+ <div class="ib-in">
+ <span class="ib-ic">${ICON_DL}</span>
+ <div class="ib-txt"><b>${L('ثبّت التطبيق','Install the app')}</b><span class="ib-sub">${L('أيقونة على شاشتك · يفتح أسرع · ويشتغل من غير نت','An icon on your screen · opens faster · works offline')}</span></div>
+ </div>
+ <div class="ib-actions">
+ <button type="button" class="ib-btn" id="ibBtn">${L('ثبّت دلوقتي','Install now')}</button>
+ <button type="button" class="ib-x" id="ibX" aria-label="إغلاق">✕</button>
+ </div>`;
  document.body.insertBefore(d, document.body.firstChild);
  d.querySelector('#ibBtn').addEventListener('click', doInstall);
  d.querySelector('#ibX').addEventListener('click', () => {
@@ -203,7 +207,8 @@ const themeName = k => ({
 (function(){
   if(window.NovaRemind) return;
   var s=document.createElement('script');
-  s.src='remind3.js'; s.defer=true;
+  s.src='remind3.js?v=2'; s.defer=true;
   document.body.appendChild(s);
 })();
+
 
