@@ -235,13 +235,23 @@
 
   function syncApps(silent){
     readGithubRepos().then(function(repos){
-      return api('/api/admin/sync-apps',{body:{repos:repos}});
-    }).then(function(r){
-      if(r&&r.ok){
-        if(!silent && r.added) toast('اتضاف '+r.added+' تطبيق');
-        else if(!silent) toast('القايمة محدّثة');
-      } else if(!silent) toast('مش عارفة أحدّث القايمة');
-      showHome();
+      var known = {};
+      state.apps.forEach(function(a){ if(a.repo) known[a.repo]=true; });
+      var fresh = repos.filter(function(r){ return !known[r.owner + '/' + r.name]; });
+      if(!fresh.length){ if(!silent) toast('القايمة محدّثة'); showHome(); return; }
+      var added = 0;
+      var chain = Promise.resolve();
+      fresh.forEach(function(r){
+        chain = chain.then(function(){
+          return api('/api/admin/apps',{body:{name:r.name, repo:r.owner + '/' + r.name}}).then(function(x){
+            if(x && x.ok) added++;
+          }).catch(function(){});
+        });
+      });
+      chain.then(function(){
+        if(!silent) toast(added ? ('اتضاف ' + added + ' تطبيق') : 'القايمة محدّثة');
+        showHome();
+      });
     }).catch(function(){ showHome(); });
   }
   $('syncBtn').onclick = function(){ syncApps(false); };
