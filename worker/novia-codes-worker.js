@@ -209,18 +209,21 @@ async function ensureAppMeta(env, app) {
   return meta;
 }
 
+function activity(rec) {
+  return Date.parse((rec && (rec.activatedAt || rec.lastSeenAt || rec.createdAt)) || 0) || 0;
+}
+
 /** Read a code record, falling back to the legacy key for the default app. */
 async function getCodeRec(env, app, code) {
   const rec = await getJSON(env, kCode(app, code));
-  if (rec) return rec;
-  if (app === DEFAULT_APP) {
-    const legacy = await getJSON(env, 'code:' + code);
-    if (legacy) {
-      try { await putJSON(env, kCode(app, code), legacy); } catch (e) {}
-      return legacy;
-    }
+  if (app !== DEFAULT_APP) return rec;
+  const legacy = await getJSON(env, 'code:' + code);
+  if (!legacy) return rec;
+  if (!rec || activity(legacy) > activity(rec)) {
+    try { await putJSON(env, kCode(app, code), legacy); } catch (e) {}
+    return legacy;
   }
-  return null;
+  return rec;
 }
 
 async function putCodeRec(env, app, rec) {
@@ -430,11 +433,14 @@ async function codesForApp(env, app) {
     if (v) out.push(v);
   }
   if (app === DEFAULT_APP) {
-    // legacy codes not migrated yet
+    // legacy codes: merge, keeping whichever copy has the newer activity
     const legacyNames = await listKeys(env, 'code:');
     for (const name of legacyNames) {
       const v = await getJSON(env, name);
-      if (v && v.code && !out.some((x) => x.code === v.code)) out.push(v);
+      if (!v || !v.code) continue;
+      const at = out.findIndex((x) => x.code === v.code);
+      if (at < 0) out.push(v);
+      else if (activity(v) > activity(out[at])) out[at] = v;
     }
   }
   out.sort(function (a, b) { return String(b.createdAt || '').localeCompare(String(a.createdAt || '')); });
@@ -733,8 +739,11 @@ async function migrateLegacyKeys(env) {
   for (const name of codeNames) {
     const rec = await getJSON(env, name);
     if (rec && rec.code) {
-      rec.app = DEFAULT_APP;
-      await putJSON(env, kCode(DEFAULT_APP, rec.code), rec);
+      const existing = await getJSON(env, kCode(DEFAULT_APP, rec.code));
+      if (!existing) {
+        rec.app = DEFAULT_APP;
+        await putJSON(env, kCode(DEFAULT_APP, rec.code), rec);
+      }
     }
   }
 
