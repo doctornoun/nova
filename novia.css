@@ -263,3 +263,10 @@ body{
 [data-theme="sky"] .topbar,[data-theme="sand"] .topbar,[data-theme="rose"] .topbar{
   background:var(--bar-bg);box-shadow:0 8px 22px -18px rgba(23,57,92,.5)}
 [data-theme="sky"] .tv-sec h2,[data-theme="sand"] .tv-sec h2,[data-theme="rose"] .tv-sec h2{color:var(--accent-strong)}
+
+/* reminders module layout fixes */
+.nv-rem{max-width:760px}
+.nv-rem .nv-row{gap:8px}
+.nv-rem input,.nv-rem select{flex:0 0 auto;max-width:210px}
+.nv-rem .nv-row label{flex:0 0 auto}
+.nv-rem .nv-opt{flex:1 1 100%}
