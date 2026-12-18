@@ -7,5 +7,15 @@ compatibility_date = "2026-12-18"
 binding = "NOVIA_KV"
 id = "e2d7f55b461348958373e68f367af90c"
 
-# ADMIN_KEY is a Worker secret, set from the dashboard (never in this file):
-#   Workers & Pages → novia-codes → Settings → Variables and Secrets → ADMIN_KEY
+# Public VAPID key (safe to publish — the private half is a Worker secret)
+[vars]
+VAPID_PUBLIC = "BKSz5jEtdC0qO5HLGC9K6--v2B_LufAeuvOt8RSY_O-HFd45tGK6Frc7d8LOp81ZFOw9Jj8zZXmUnASy0MWxwao"
+VAPID_SUBJECT = "mailto:omniasoliman086@gmail.com"
+
+# Reminder tick — every 5 minutes (UTC cron; the worker converts to Cairo time)
+[triggers]
+crons = ["*/5 * * * *"]
+
+# Secrets (set from the dashboard, never in this file):
+#   ADMIN_KEY      the owner's admin code
+#   VAPID_PRIVATE  the VAPID private key (JWK JSON)

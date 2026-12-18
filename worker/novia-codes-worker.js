@@ -20,7 +20,16 @@
  *   POST /api/admin/revoke      {code}
  *   POST /api/admin/unbind      {code}
  *   POST /api/admin/delete      {code}
+ *
+ * Push (Web Push / VAPID):
+ *   GET  /api/push/key          public VAPID key
+ *   POST /api/subscribe         {deviceId, subscription, settings}
+ *   POST /api/unsubscribe       {deviceId}
+ *   POST /api/push/test         {deviceId}  send one test notification now
+ *   cron (every 5 min)          sends due reminders (Cairo time)
  */
+
+import { sendPush, dueReminders, cairoNow, pruneSent } from './push.js';
 
 const VERSION = 1;
 const TRIAL_MS = 48 * 60 * 60 * 1000;           // 48 hours exactly
@@ -48,6 +57,13 @@ export default {
       if (request.method === 'POST' && path === '/api/activate') return await handleActivate(request, env);
       if (request.method === 'POST' && path === '/api/check') return await handleCheck(request, env);
 
+      if (request.method === 'GET' && path === '/api/push/key') {
+        return ok({ publicKey: env.VAPID_PUBLIC || '', subject: env.VAPID_SUBJECT || '' });
+      }
+      if (request.method === 'POST' && path === '/api/subscribe') return await handleSubscribe(request, env);
+      if (request.method === 'POST' && path === '/api/unsubscribe') return await handleUnsubscribe(request, env);
+      if (request.method === 'POST' && path === '/api/push/test') return await handlePushTest(request, env);
+
       if (path.indexOf('/api/admin/') === 0) {
         const gate = adminGate(request, env);
         if (gate) return gate;
@@ -64,6 +80,10 @@ export default {
     } catch (err) {
       return fail('server_error', String((err && err.message) || err), 500);
     }
+  },
+
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(runReminders(env));
   }
 };
 
@@ -409,4 +429,106 @@ async function adminDelete(request, env) {
   await env.NOVIA_KV.delete('code:' + code);
   await addLog(env, { type: 'code_deleted', code: code, name: rec.name || '' });
   return ok({ deleted: true, code: code });
+}
+
+
+/* -------------------------------- push --------------------------------- */
+
+async function handleSubscribe(request, env) {
+  const body = await readBody(request);
+  const deviceId = String(body.deviceId || '').trim();
+  const sub = body.subscription || {};
+  if (deviceId.length < 8) return fail('device_required', 'deviceId مطلوب', 400);
+  if (!sub.endpoint || String(sub.endpoint).indexOf('https://') !== 0) {
+    return fail('subscription_required', 'subscription ناقصة', 400);
+  }
+  if (!sub.keys || !sub.keys.p256dh || !sub.keys.auth) {
+    return fail('keys_required', 'مفاتيح الاشتراك ناقصة', 400);
+  }
+
+  const key = 'push:' + deviceId;
+  const old = await getJSON(env, key);
+  const now = new Date().toISOString();
+  const rec = {
+    deviceId: deviceId,
+    subscription: { endpoint: sub.endpoint, keys: { p256dh: sub.keys.p256dh, auth: sub.keys.auth } },
+    settings: body.settings || (old && old.settings) || {},
+    createdAt: (old && old.createdAt) || now,
+    updatedAt: now,
+    lastSent: (old && old.lastSent) || {},
+    failCount: 0
+  };
+  await putJSON(env, key, rec);
+  return ok({ id: deviceId, settings: rec.settings });
+}
+
+async function handleUnsubscribe(request, env) {
+  const body = await readBody(request);
+  const deviceId = String(body.deviceId || '').trim();
+  if (deviceId.length < 8) return fail('device_required', 'deviceId مطلوب', 400);
+  await env.NOVIA_KV.delete('push:' + deviceId);
+  return ok({ removed: true });
+}
+
+async function handlePushTest(request, env) {
+  const body = await readBody(request);
+  const deviceId = String(body.deviceId || '').trim();
+  const rec = await getJSON(env, 'push:' + deviceId);
+  if (!rec) return fail('not_subscribed', 'الجهاز مش مشترك في الإشعارات', 404);
+  const res = await sendPush(env, rec.subscription, {
+    title: 'نوفيا — إشعار تجريبي 🔔',
+    body: 'لو وصلك الإشعار ده، يبقى الإشعارات شغالة تمام.',
+    tag: 'novia-test',
+    url: './'
+  }, { ttl: 600, urgency: 'high', topic: 'test' });
+  if (res.gone) {
+    await env.NOVIA_KV.delete('push:' + deviceId);
+    return fail('subscription_gone', 'الاشتراك انتهى — اشتركي تاني', 410);
+  }
+  return ok({ sent: res.ok, status: res.status, detail: res.text || '' });
+}
+
+async function runReminders(env) {
+  const now = cairoNow();
+  const keys = [];
+  let cursor = undefined;
+  do {
+    const page = await env.NOVIA_KV.list({ prefix: 'push:', cursor: cursor });
+    for (const k of page.keys) keys.push(k.name);
+    cursor = page.list_complete ? undefined : page.cursor;
+  } while (cursor);
+
+  for (const key of keys) {
+    const rec = await getJSON(env, key);
+    if (!rec || !rec.subscription) continue;
+    const due = dueReminders(rec.settings, now, 12);
+    if (!due.length) continue;
+
+    const sent = pruneSent(rec.lastSent, now.date);
+    let changed = false;
+    let dead = false;
+
+    for (const reminder of due) {
+      if (sent[reminder.label]) continue;
+      const res = await sendPush(env, rec.subscription, {
+        title: reminder.title,
+        body: reminder.body,
+        tag: reminder.tag,
+        url: './'
+      }, { ttl: 3600, urgency: 'normal', topic: reminder.tag });
+      if (res.gone) { dead = true; break; }
+      if (res.ok) { sent[reminder.label] = new Date().toISOString(); changed = true; }
+    }
+
+    if (dead) {
+      await env.NOVIA_KV.delete(key);
+      continue;
+    }
+    if (changed) {
+      rec.lastSent = sent;
+      rec.updatedAt = new Date().toISOString();
+      rec.failCount = 0;
+      await putJSON(env, key, rec);
+    }
+  }
 }
