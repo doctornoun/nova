@@ -86,6 +86,7 @@ export default {
         if (request.method === 'GET' && action === 'codes') return await adminListCodes(request, env, url);
         if (request.method === 'POST' && action === 'codes') return await adminCreateCode(request, env);
         if (request.method === 'POST' && action === 'revoke') return await adminRevoke(request, env);
+        if (request.method === 'POST' && action === 'extend') return await adminExtend(request, env);
         if (request.method === 'POST' && action === 'unbind') return await adminUnbind(request, env);
         if (request.method === 'POST' && action === 'delete') return await adminDelete(request, env);
         return fail('not_found', 'Unknown admin action', 404);
@@ -319,6 +320,9 @@ async function handleActivate(request, env, app) {
   const rec = await getCodeRec(env, app, code);
   if (!rec) return fail('code_not_found', 'الكود غلط أو مش موجود', 404);
   if (rec.status === 'revoked') return fail('code_revoked', 'الكود ده ملغي', 403);
+  if (rec.expiresAt && Date.now() > Date.parse(rec.expiresAt)) {
+    return fail('code_expired', 'الكود انتهت صلاحيته', 403);
+  }
   if (rec.deviceId && rec.deviceId !== deviceId) {
     return fail('code_used', 'الكود ده اتنشط على جهاز تاني', 409);
   }
@@ -331,6 +335,11 @@ async function handleActivate(request, env, app) {
     rec.activatedAt = now;
     rec.lastSeenAt = now;
     rec.app = app;
+    if (rec.durationDays && rec.durationDays > 0) {
+      rec.expiresAt = new Date(Date.now() + rec.durationDays * 86400000).toISOString();
+    } else if (!rec.expiresAt) {
+      rec.expiresAt = null;
+    }
     await putCodeRec(env, app, rec);
     await putJSON(env, kDevice(app, deviceId), { code: rec.code, at: now });
     await addLog(env, { type: 'code_activated', app: app, code: rec.code, name: rec.name || '', deviceLabel: deviceLabel });
@@ -362,15 +371,26 @@ async function handleCheck(request, env, app) {
 
   let licensed = false;
   let record = null;
+  let expired = false;
   if (code) {
     const rec = await getCodeRec(env, app, code);
-    if (rec && rec.status === 'active' && rec.deviceId === deviceId) {
+    const isExpired = !!(rec && rec.expiresAt && Date.now() > Date.parse(rec.expiresAt));
+    if (rec && rec.status === 'active' && rec.deviceId === deviceId && !isExpired) {
       licensed = true;
-      record = { code: rec.code, name: rec.name || '', activatedAt: rec.activatedAt || null };
+      record = {
+        code: rec.code,
+        name: rec.name || '',
+        activatedAt: rec.activatedAt || null,
+        expiresAt: rec.expiresAt || null,
+        remainingDays: rec.expiresAt ? Math.max(0, Math.ceil((Date.parse(rec.expiresAt) - Date.now()) / 86400000)) : null
+      };
       if (Date.now() - Date.parse(rec.lastSeenAt || rec.activatedAt || 0) > 12 * 60 * 60 * 1000) {
         rec.lastSeenAt = new Date().toISOString();
         await putCodeRec(env, app, rec);
       }
+    } else if (rec && isExpired) {
+      expired = true;
+      record = { code: rec.code, name: rec.name || '', expiresAt: rec.expiresAt };
     }
   }
 
@@ -386,7 +406,7 @@ async function handleCheck(request, env, app) {
     };
   }
 
-  return ok({ licensed: licensed, record: record, trial: trialOut });
+  return ok({ licensed: licensed, expired: expired, record: record, trial: trialOut });
 }
 
 /* -------------------------------- admin -------------------------------- */
@@ -506,6 +526,7 @@ async function adminCreateCode(request, env) {
   const name = String(body.name || '').trim().slice(0, 80);
   const phone = normalizePhone(body.phone);
   const note = String(body.note || '').trim().slice(0, 200);
+  const durationDays = Math.max(0, Math.min(3650, Number(body.days) || 0));
   if (!name) return fail('name_required', 'اكتبي اسم العميلة', 400);
   if (phone.length < 8) return fail('phone_required', 'رقم التليفون ناقص', 400);
 
@@ -523,6 +544,8 @@ async function adminCreateCode(request, env) {
     phone: phone,
     note: note,
     status: 'unused',
+    durationDays: durationDays,
+    expiresAt: null,
     createdAt: new Date().toISOString(),
     activatedAt: null,
     deviceId: null,
@@ -784,4 +807,23 @@ async function adminSetSettings(request, env) {
   await putJSON(env, 'app:' + app + ':settings', settings);
   await addLog(env, { type: 'app_settings_saved', app: app });
   return ok({ app: app, settings: settings });
+}
+
+/** Extend a code's subscription by N days (from its current expiry, or from now). */
+async function adminExtend(request, env) {
+  const body = await readBody(request);
+  const app = appFrom(request, null, body);
+  if (!(await appExists(env, app))) return fail('app_not_found', 'التطبيق مش موجود', 404);
+  const code = normalizeCode(body.code);
+  const rec = await getCodeRec(env, app, code);
+  if (!rec) return fail('code_not_found', 'الكود مش موجود', 404);
+
+  const days = Math.max(1, Math.min(3650, Number(body.days) || 30));
+  const current = rec.expiresAt ? Date.parse(rec.expiresAt) : 0;
+  const base = current > Date.now() ? current : Date.now();
+  rec.expiresAt = new Date(base + days * 86400000).toISOString();
+  if (!rec.durationDays) rec.durationDays = days;
+  await putCodeRec(env, app, rec);
+  await addLog(env, { type: 'code_extended', app: app, code: rec.code, days: days });
+  return ok({ code: rec, app: app, addedDays: days });
 }
