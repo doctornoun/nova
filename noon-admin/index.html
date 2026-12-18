@@ -111,10 +111,13 @@
   <div id="homeView" style="display:none">
     <div class="grid" id="appsGrid"></div>
     <div class="card" id="addAppCard" style="display:none">
-      <label for="appName">اسم تطبيق جديد</label>
-      <input id="appName" placeholder="مثال: نوا ويلنس">
+      <div style="font-weight:800;margin-bottom:8px">تطبيقاتك على جيتهاب</div>
+      <div id="repoList" class="hint">بجيب القايمة…</div>
+      <hr style="border-color:var(--line);margin:12px 0">
+      <label for="appName">أو ضيفي بالاسم</label>
+      <input id="appName" placeholder="مثال: سكون">
       <div class="row" style="margin-top:10px">
-        <button class="btn btn-primary" id="addAppBtn">ضيفي التطبيق</button>
+        <button class="btn btn-primary" id="addAppBtn">ضيفي</button>
         <button class="btn btn-ghost" id="cancelAppBtn">إلغاء</button>
       </div>
     </div>
@@ -151,6 +154,14 @@
     <div class="card">
       <input id="search" placeholder="بحث بالاسم أو التليفون أو الكود">
       <div id="codesList" style="margin-top:12px"></div>
+    </div>
+
+    <div class="card">
+      <div style="font-weight:800;margin-bottom:8px">إعدادات التطبيق</div>
+      <div class="hint" id="appUrlLine"></div>
+      <textarea id="appSettings" rows="6" placeholder='{ "note": "إعدادات التطبيق" }' style="margin-top:8px;font-family:ui-monospace,Consolas,monospace;direction:ltr;text-align:left"></textarea>
+      <button class="btn btn-gold btn-sm" id="saveSettingsBtn" style="margin-top:8px">حفظ الإعدادات</button>
+      <div class="hint">مكان جاهز لأي إعدادات خاصة بالتطبيق (نصوص، أسعار، اختيارات زي سكون) — بتتحفظ في KV لكل تطبيق لوحده.</div>
     </div>
   </div>
 </div>
@@ -217,12 +228,36 @@
   }
   $('appsGrid').addEventListener('click', function(e){
     var t = e.target.closest('.tile'); if(!t) return;
-    if(t.id==='addTile'){ $('addAppCard').style.display='block'; $('appName').focus(); return; }
+    if(t.id==='addTile'){ $('addAppCard').style.display='block'; $('appName').focus(); loadRepos(); return; }
     var id = t.getAttribute('data-app');
     var app = state.apps.filter(function(a){ return a.id===id; })[0];
     if(app) openApp(app);
   });
   $('cancelAppBtn').onclick = function(){ $('addAppCard').style.display='none'; $('appName').value=''; };
+
+  function loadRepos(){
+    $('repoList').innerHTML = 'بجيب القايمة…';
+    api('/api/admin/github/repos',{method:'GET'}).then(function(r){
+      if(!r||!r.ok){ $('repoList').innerHTML = '<div class="err">مش عارفة أجيب رييوز جيتهاب دلوقتي</div>'; return; }
+      var known = {}; state.apps.forEach(function(a){ if(a.repo) known[a.repo]=true; });
+      var repos = (r.repos||[]).filter(function(x){ return !known[x.full_name]; });
+      if(!repos.length){ $('repoList').innerHTML = '<div class="hint">كل رييوزك مضافة خلاص.</div>'; return; }
+      $('repoList').innerHTML = repos.map(function(x){
+        return '<div class="item" style="margin-bottom:8px"><div class="top"><div class="grow">'+
+          '<div class="nm2">'+esc(x.name)+(x.private?' <span class="chip unused">خاص</span>':'')+'</div>'+
+          '<div class="meta">'+esc(x.description||'بدون وصف')+'</div></div>'+
+          '<button class="btn btn-primary btn-sm" data-repo="'+esc(x.full_name)+'" data-name="'+esc(x.name)+'">ضيف</button>'+
+        '</div></div>';
+      }).join('');
+    });
+  }
+  $('repoList').addEventListener('click', function(e){
+    var b = e.target.closest('button[data-repo]'); if(!b) return;
+    api('/api/admin/apps',{body:{name:b.getAttribute('data-name'), repo:b.getAttribute('data-repo')}}).then(function(r){
+      if(r&&r.ok){ toast('اتضاف'); $('addAppCard').style.display='none'; showHome(); }
+      else toast((r&&r.message)||'معرفتش أضيف');
+    });
+  });
   $('addAppBtn').onclick = function(){
     var name = $('appName').value.trim(); if(!name) return;
     api('/api/admin/apps',{body:{name:name}}).then(function(r){
@@ -238,9 +273,32 @@
     $('appTitle').textContent = app.name;
     $('newBox').classList.remove('on');
     $('search').value='';
+    $('appUrlLine').textContent = app.url ? ('لينك التطبيق: ' + app.url) : '';
+    $('appSettings').value = '';
     loadCodes();
+    loadSettings();
   }
   $('backBtn').onclick = function(){ showHome(); };
+
+  function loadSettings(){
+    if(!state.app) return;
+    api('/api/admin/settings?app='+encodeURIComponent(state.app.id),{method:'GET'}).then(function(r){
+      if(!r||!r.ok) return;
+      var s = r.settings||{};
+      $('appSettings').value = Object.keys(s).length ? JSON.stringify(s, null, 2) : '';
+    });
+  }
+  $('saveSettingsBtn').onclick = function(){
+    if(!state.app) return;
+    var txt = $('appSettings').value.trim();
+    var obj = {};
+    if(txt){
+      try{ obj = JSON.parse(txt); }catch(e){ toast('صيغة JSON غلط'); return; }
+    }
+    api('/api/admin/settings',{body:{app:state.app.id, settings:obj}}).then(function(r){
+      toast(r&&r.ok?'الإعدادات اتحفظت':'معرفتش أحفظ');
+    });
+  };
 
   function loadCodes(){
     if(!state.app) return;
