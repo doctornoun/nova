@@ -175,8 +175,9 @@
       <div class="card" style="margin-top:12px">
         <h3>${L('الثيم','Theme')}</h3>
         <p class="small">${L('ستة ثيمات، ونفس التخطيط في كلهم. بيتحفظ ويبقى عليه.','Six themes, same layout in all of them. Your choice is saved.')}</p>
-        <div class="chips" style="margin-top:8px">
-          ${[['light',L('فاتح مبهج','Bright')],['night',L('ليلي','Night')],['rose',L('وردي','Rose')],['mint',L('نعناع','Mint')],['sea',L('بحر','Sea')],['sunset',L('غروب','Sunset')]].map(([k,v])=>`<button class="chip ${Nova.state.theme===k?'on':''}" data-act="setTheme" data-k="${k}"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:6px;background:${{light:'#2DD4BF',night:'#0B1D33',rose:'#E0538A',mint:'#12A87A',sea:'#0EA5B7',sunset:'#FF8A65'}[k]}"></span>${v}</button>`).join('')}
+        <div class="row between" style="margin-top:8px;gap:10px;flex-wrap:wrap">
+          <span class="small">${L('الثيم الحالي:','Current theme:')} <b style="color:var(--accent-strong)">${{light:L('حديقة','Garden'),sea:L('بحر','Sea'),night:L('ليلي','Night'),sunny:L('شمس','Sunny'),mint:L('نعنع','Mint'),rose:L('وردي','Rose')}[Nova.state.theme]||L('حديقة','Garden')}</b></span>
+          <button class="btn sm" data-act="tvThemeSheet">${L('غيّري الثيم','Change theme')}</button>
         </div>
       </div>
       <div class="card" style="margin-top:12px">

@@ -201,11 +201,18 @@
     const greet = hour < 12 ? L('صباح الخير','Good morning') : hour < 18 ? L('مساء الخير','Good afternoon') : L('مساء الخير','Good evening');
     const tiles = [
       ['health', L('صحتي','My Health'), L('قياساتك وتحاليلك','Measurements & labs'), 'health', 'health'],
-      ['nutrition', L('تغذية','Nutrition'), L('سجّلي أكلك','Log your food'), 'nutrition', 'nutrition'],
-      ['fitness', L('رياضة','Fitness'), L('تمرين النهاردة','Today’s session'), 'fitness', 'fitness'],
-      ['education', L('تثقيف','Education'), L('محتوى موثوق','Trusted reading'), 'education', 'edu'],
+      ['nutrition', L('تغذية','Nutrition'), L('سجّلي أكلك وشوفي أرقامك','Log your food'), 'nutrition', 'nutrition'],
+      ['fitness', L('رياضة','Fitness'), L('تمرين النهاردة وتقدمك','Today’s session'), 'fitness', 'fitness'],
+      ['education', L('تثقيف','Education'), L('محتوى موثوق بمصادر','Trusted reading'), 'education', 'edu'],
       ['assistant', L('المساعد','Assistant'), L('اسألي عن أرقامك','Ask about your data'), 'assistant', 'assistant'],
-      ['report', L('تقريري','My report'), L('ملخص مجاني','Free summary'), 'doc', 'report']
+      ['report', L('تقريري','My report'), L('ملخص مجاني','Free summary'), 'doc', 'report'],
+      ['tools', L('الأدوات','Tools'), L('حاسبات ومؤقتات ودفاتر','Calculators & logs'), 'plus', 'tools'],
+      ['myplan', L('خطتي الشاملة','My plan'), L('٤ أسابيع أكل وحركة','4 weeks of food & movement'), 'doc', 'nutrition'],
+      ['conditions', L('حسب الحالة','By condition'), L('سكري، ضغط، تكيس','Diabetes, BP, PCOS'), 'nutrition', 'health'],
+      ['follow', L('متابعتي','My follow-up'), L('كودك وحالة متابعتك','Your code & status'), 'heart', 'plans'],
+      ['notify', L('التنبيهات','Reminders'), L('مية، دوا، قياس أسبوعي','Water, meds, weekly check'), 'assistant', 'plans'],
+      ['market', L('السوق','Market'), L('منتجات د. أمنية','Dr. Omnia’s products'), 'market', 'market'],
+      ['more', L('كل الأقسام','All sections'), L('القايمة الكاملة والبحث','Full menu & search'), 'more', 'tools']
     ];
     return `
       <div class="row between" style="margin-bottom:14px">
@@ -213,8 +220,8 @@
         <a href="#/profile" class="icon-btn avatar">${esc((p.name||'N').slice(0,1).toUpperCase())}</a>
       </div>
 
-      <div class="card grad">
-        <div class="row between" style="align-items:flex-start">
+      <div class="tv-hero">
+        <div class="row between hero-top" style="align-items:flex-start">
           <div><div class="small">${L('النهاردة','Today')}</div>
             <div style="font-size:1.55rem;font-weight:800;letter-spacing:-.02em;margin:2px 0">${num(Math.round(t.kcal))} <span style="font-size:.75rem;color:var(--silver-dim)">${L('سعرة','kcal')}</span></div>
             <div class="small">${w? L('وزنك '+num(w.kg)+' كجم','Weight '+num(w.kg)+' kg'):L('سجّلي وزنك','Log your weight')}${b? ' · BMI '+num(b):''}</div>
@@ -233,8 +240,17 @@
         </div>
       </div>
 
-      <div class="tiles" style="margin-top:12px">
-        ${tiles.map(([to,title,sub,ic,tone])=>`<div class="tile tone-${tone}" data-act="nav" data-to="${to}"><div class="ic">${icon(ic)}</div><b>${title}</b><small>${sub}</small></div>`).join('')}
+      <div class="tv-row-head">
+        <h2>${L('الأقسام','Sections')}</h2>
+        <span class="tv-hint">${L('اضغطي على أي كارت يفتح','Tap any card to open')}</span>
+      </div>
+      <div class="tv-grid" id="tvGrid">
+        ${tiles.map(([to,title,sub,ic,tone],i)=>`<article class="tv-card tone-${tone}" tabindex="0" role="button" data-act="nav" data-to="${to}" aria-label="${esc(title)}">
+          <div class="tv-cover"><span class="tv-ic">${icon(ic)}</span><span class="tv-num">${String(i+1).padStart(2,'0')}</span></div>
+          <div class="tv-body"><b>${title}</b><small>${sub}</small>
+            <span class="tv-go">${L('افتحي','Open')}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></span>
+          </div>
+        </article>`).join('')}
       </div>
 
       ${flags.length? `<div class="section-head"><h2>${L('محتاج انتباه','Worth a look')}</h2><a class="small" href="#/health">${L('كل الأعلام','All flags')}</a></div>

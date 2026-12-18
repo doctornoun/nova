@@ -451,3 +451,245 @@ input[type=checkbox],input[type=radio]{width:auto}
 .lock-pin{width:100%;text-align:center;letter-spacing:.5em;font-size:1.25rem;padding:12px;border-radius:14px;
   border:1px solid var(--line-2);background:var(--surface-soft);color:var(--text)}
 .lock-card .btn.block{width:100%}
+
+/* =====================================================================
+   IPTV SKIN — green + turquoise + blue + white + yellow
+   Dec 18, 2026. Palette + big card grid with clear focus + install bar.
+   Layout and colour only: every section, tool and feature stays as is.
+   ===================================================================== */
+:root{
+  --bg:#F5FBF2; --bg-2:#FFFCEB;
+  --bg-glow-1:rgba(16,185,129,.22); --bg-glow-2:rgba(45,212,191,.20);
+  --bg-glow-3:rgba(37,99,235,.14); --bg-glow-4:rgba(250,204,21,.20);
+  --surface:#FFFFFF; --surface-2:#F1FAF5; --surface-soft:#FBFEFB; --surface-solid:#FFFFFF;
+  --line:rgba(12,43,34,.13); --line-2:rgba(12,43,34,.24);
+  --text:#0B2A21; --text-2:#1C4638; --text-dim:#43685A;
+  --accent:#0FA47C; --accent-2:#2DD4BF; --accent-soft:rgba(45,212,191,.16);
+  --accent-strong:#0A7A5B; --link:#1D4ED8;
+  --cta:#2563EB; --cta-2:#38BDF8; --on-cta:#FFFFFF; --on-accent:#04231F;
+  --ok:#0E9F6E; --warn:#A85408; --bad:#C0392B;
+  --gold:#EAB308;
+  --tile-bg:linear-gradient(160deg,#FFFFFF,#F3FBF6);
+  --grad:linear-gradient(135deg,#2DD4BF,#0FA47C 55%,#2563EB);
+  --grad-card:linear-gradient(150deg,rgba(16,185,129,.16),rgba(45,212,191,.12) 42%,rgba(250,204,21,.14) 72%,#FFFFFF);
+  --bar-bg:rgba(255,255,255,.90); --overlay:rgba(11,42,33,.50);
+  --shadow:0 22px 46px -26px rgba(11,42,33,.42);
+  --shadow-sm:0 10px 22px -16px rgba(11,42,33,.34);
+  --card-border:rgba(12,43,34,.14);
+}
+body{
+  background-color:var(--bg);
+  background-image:
+    radial-gradient(1100px 620px at 88% -8%, var(--bg-glow-1), transparent 62%),
+    radial-gradient(900px 520px at -8% 4%, var(--bg-glow-2), transparent 58%),
+    radial-gradient(820px 480px at 50% 108%, var(--bg-glow-3), transparent 62%),
+    radial-gradient(600px 420px at 20% 60%, var(--bg-glow-4,transparent), transparent 70%),
+    linear-gradient(180deg, var(--bg) 0%, var(--bg-2) 50%, var(--bg) 100%);
+  background-attachment:fixed;
+}
+/* ---- themes: same layout, only the tokens change ---- */
+[data-theme="night"]{
+  --bg:#061725; --bg-2:#0A2133;
+  --bg-glow-1:rgba(16,185,129,.20); --bg-glow-2:rgba(45,212,191,.16);
+  --bg-glow-3:rgba(37,99,235,.22); --bg-glow-4:rgba(250,204,21,.10);
+  --surface:rgba(255,255,255,.07); --surface-2:rgba(255,255,255,.11); --surface-soft:rgba(255,255,255,.04); --surface-solid:#0A2133;
+  --line:rgba(200,220,230,.18); --line-2:rgba(200,220,230,.30);
+  --text:#F1FAF6; --text-2:#CFE3DA; --text-dim:#9CB6AC;
+  --accent:#22D3A5; --accent-2:#2DD4BF; --accent-soft:rgba(45,212,191,.20);
+  --accent-strong:#5EEAD4; --link:#7DD3FC;
+  --cta:#38BDF8; --cta-2:#60A5FA; --on-cta:#04121E; --on-accent:#04231F;
+  --ok:#37D399; --warn:#F4B860; --bad:#F26D6D;
+  --tile-bg:linear-gradient(160deg,rgba(255,255,255,.10),rgba(255,255,255,.035));
+  --grad:linear-gradient(135deg,#2DD4BF,#22D3A5 55%,#60A5FA);
+  --grad-card:linear-gradient(150deg,rgba(45,212,191,.20),rgba(16,185,129,.08) 45%,rgba(255,255,255,.05));
+  --bar-bg:rgba(6,23,37,.94); --overlay:rgba(2,10,18,.76);
+  --card-border:rgba(200,220,230,.20);
+  --shadow:0 20px 44px -20px rgba(0,0,0,.75); --shadow-sm:0 10px 22px -14px rgba(0,0,0,.65);
+}
+[data-theme="sea"]{
+  --bg:#F1F8FF; --bg-2:#EAF4FF;
+  --bg-glow-1:rgba(56,189,248,.26); --bg-glow-2:rgba(45,212,191,.22);
+  --bg-glow-3:rgba(37,99,235,.16); --bg-glow-4:rgba(250,204,21,.14);
+  --surface:#FFFFFF; --surface-2:#EDF6FF; --surface-soft:#F9FCFF; --surface-solid:#FFFFFF;
+  --line:rgba(11,43,69,.12); --line-2:rgba(11,43,69,.22);
+  --text:#08283F; --text-2:#24506F; --text-dim:#3F6A8B;
+  --accent:#0E9CB8; --accent-2:#38BDF8; --accent-soft:rgba(14,156,184,.14);
+  --accent-strong:#0A7A92; --link:#1D4ED8;
+  --cta:#2563EB; --cta-2:#38BDF8; --on-cta:#FFFFFF; --on-accent:#FFFFFF;
+  --tile-bg:linear-gradient(160deg,#FFFFFF,#EAF5FF);
+  --grad-card:linear-gradient(150deg,rgba(56,189,248,.20),rgba(45,212,191,.14) 45%,#FFFFFF);
+  --bar-bg:rgba(241,248,255,.94); --overlay:rgba(11,43,69,.44);
+  --card-border:rgba(11,43,69,.14);
+}
+[data-theme="mint"]{
+  --bg:#EFFBF3; --bg-2:#E6FAEF;
+  --bg-glow-1:rgba(16,185,129,.28); --bg-glow-2:rgba(45,212,191,.22);
+  --bg-glow-3:rgba(37,99,235,.10); --bg-glow-4:rgba(250,204,21,.20);
+  --surface:#FFFFFF; --surface-2:#E9F9EF; --surface-soft:#F7FEF9; --surface-solid:#FFFFFF;
+  --line:rgba(15,58,44,.12); --line-2:rgba(15,58,44,.22);
+  --text:#0B3527; --text-2:#255741; --text-dim:#3F7259;
+  --accent:#0E9E70; --accent-2:#34D399; --accent-soft:rgba(14,158,112,.14);
+  --accent-strong:#0A7350; --link:#0E7490;
+  --cta:#0E9E70; --cta-2:#34D399; --on-cta:#FFFFFF; --on-accent:#04231F;
+  --tile-bg:linear-gradient(160deg,#FFFFFF,#E9F9EF);
+  --grad-card:linear-gradient(150deg,rgba(52,211,153,.20),rgba(45,212,191,.14) 45%,#FFFFFF);
+  --bar-bg:rgba(239,251,243,.94); --overlay:rgba(15,58,44,.42);
+  --card-border:rgba(15,58,44,.14);
+}
+[data-theme="sunny"]{
+  --bg:#FFFCEF; --bg-2:#FFF7D9;
+  --bg-glow-1:rgba(250,204,21,.30); --bg-glow-2:rgba(16,185,129,.20);
+  --bg-glow-3:rgba(45,212,191,.16); --bg-glow-4:rgba(37,99,235,.10);
+  --surface:#FFFFFF; --surface-2:#FFF9E3; --surface-soft:#FFFDF6; --surface-solid:#FFFFFF;
+  --line:rgba(70,55,10,.14); --line-2:rgba(70,55,10,.24);
+  --text:#2C2408; --text-2:#4F4312; --text-dim:#6B5C22;
+  --accent:#0E9E70; --accent-2:#2DD4BF; --accent-soft:rgba(14,158,112,.14);
+  --accent-strong:#0A7350; --link:#1D4ED8;
+  --cta:#0E9E70; --cta-2:#2DD4BF; --on-cta:#FFFFFF; --on-accent:#04231F;
+  --gold:#B8860B;
+  --tile-bg:linear-gradient(160deg,#FFFFFF,#FFFBEA);
+  --grad-card:linear-gradient(150deg,rgba(250,204,21,.26),rgba(45,212,191,.14) 48%,#FFFFFF);
+  --bar-bg:rgba(255,252,239,.94); --overlay:rgba(44,36,8,.44);
+  --card-border:rgba(70,55,10,.16);
+}
+[data-theme="rose"]{
+  --bg:#FFF6F8; --bg-2:#FFF0F6;
+  --bg-glow-1:rgba(244,114,182,.22); --bg-glow-2:rgba(45,212,191,.18);
+  --bg-glow-3:rgba(196,132,252,.16); --bg-glow-4:rgba(250,204,21,.14);
+  --surface:#FFFFFF; --surface-2:#FFF1F6; --surface-soft:#FFFAFC; --surface-solid:#FFFFFF;
+  --line:rgba(96,32,60,.12); --line-2:rgba(96,32,60,.22);
+  --text:#3E1B2B; --text-2:#6B3B50; --text-dim:#875C6E;
+  --accent:#E0538A; --accent-2:#F472B6; --accent-soft:rgba(224,83,138,.14);
+  --accent-strong:#B62D62; --link:#8B3FBF;
+  --cta:#B25CD6; --cta-2:#C77DE3; --on-cta:#FFFFFF; --on-accent:#FFFFFF;
+  --tile-bg:linear-gradient(160deg,#FFFFFF,#FFF1F6);
+  --grad-card:linear-gradient(150deg,rgba(244,114,182,.18),rgba(196,132,252,.12) 45%,#FFFFFF);
+  --bar-bg:rgba(255,246,248,.94); --overlay:rgba(62,27,43,.42);
+  --card-border:rgba(96,32,60,.14);
+}
+
+/* ---- IPTV card grid: big tiles, clear focus, smooth movement ---- */
+.tv-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px;scroll-margin-top:90px}
+@media(min-width:600px){.tv-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}}
+@media(min-width:980px){.tv-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}}
+@media(min-width:1280px){.tv-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.tv-card{
+  position:relative;display:flex;flex-direction:column;overflow:hidden;cursor:pointer;
+  border-radius:22px;border:1.5px solid var(--card-border);
+  background:var(--surface);box-shadow:var(--shadow-sm);
+  transition:transform .18s cubic-bezier(.2,.7,.3,1), box-shadow .18s, border-color .18s;
+  min-height:150px;outline:none;-webkit-tap-highlight-color:transparent;
+}
+.tv-card .tv-cover{
+  position:relative;display:flex;align-items:flex-start;justify-content:space-between;
+  padding:14px 14px 10px;min-height:78px;
+  background:var(--tone-grad,linear-gradient(135deg,var(--accent-2),var(--accent)));
+}
+.tv-card .tv-cover::after{content:"";position:absolute;inset:0;
+  background:radial-gradient(120px 90px at 88% 10%, rgba(255,255,255,.42), transparent 70%),
+             radial-gradient(90px 80px at 6% 110%, rgba(255,255,255,.22), transparent 70%)}
+.tv-card .tv-ic{position:relative;z-index:1;width:42px;height:42px;border-radius:14px;display:grid;place-items:center;
+  background:rgba(255,255,255,.22);backdrop-filter:blur(3px)}
+.tv-card .tv-ic svg{width:23px;height:23px;stroke:#fff;fill:none;stroke-width:2}
+.tv-card .tv-num{position:relative;z-index:1;font-size:.68rem;font-weight:800;letter-spacing:.06em;
+  color:#fff;background:rgba(0,0,0,.22);padding:3px 8px;border-radius:999px}
+.tv-card .tv-body{padding:11px 13px 13px;display:flex;flex-direction:column;gap:3px;flex:1}
+.tv-card .tv-body b{font-size:1.02rem;font-weight:800;color:var(--text);letter-spacing:-.01em;line-height:1.25}
+.tv-card .tv-body small{font-size:.79rem;color:var(--text-dim);line-height:1.35}
+.tv-card .tv-go{margin-top:auto;display:inline-flex;align-items:center;gap:5px;font-size:.72rem;font-weight:800;
+  color:var(--tone,var(--accent-strong));padding-top:6px}
+.tv-card .tv-go svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2.4}
+@media(hover:hover){
+  .tv-card:hover{transform:translateY(-4px);box-shadow:0 26px 44px -26px rgba(11,42,33,.5);border-color:var(--tone,var(--accent))}
+}
+/* focus = the selected card, like a TV remote */
+.tv-card:focus-visible,.tv-card.is-focus{
+  border-color:var(--accent-2);
+  box-shadow:0 0 0 4px rgba(45,212,191,.55), 0 26px 48px -24px rgba(11,42,33,.55);
+  transform:translateY(-5px) scale(1.025);
+}
+.tv-card:focus-visible .tv-go,.tv-card.is-focus .tv-go{color:var(--accent-strong)}
+.tv-card:active{transform:scale(.985)}
+/* hero row of the home screen */
+.tv-hero{position:relative;overflow:hidden;border-radius:26px;padding:18px;
+  background:linear-gradient(140deg,rgba(16,185,129,.16),rgba(45,212,191,.14) 40%,rgba(250,204,21,.16) 72%,#FFFFFF);
+  border:1.5px solid rgba(16,185,129,.32);box-shadow:var(--shadow)}
+.tv-hero::after{content:"";position:absolute;inset-block-start:-70px;inset-inline-start:-60px;width:200px;height:200px;
+  border-radius:50%;background:radial-gradient(circle,rgba(45,212,191,.30),transparent 70%);pointer-events:none}
+.tv-hero .hero-top{position:relative;z-index:1}
+.tv-row-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:20px 0 2px}
+.tv-row-head h2{margin:0;font-size:1.08rem}
+.tv-row-head .small{font-weight:700}
+.tv-hint{display:inline-flex;align-items:center;gap:6px;font-size:.7rem;font-weight:700;color:var(--text-dim);
+  background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:3px 9px}
+@media(max-width:599px){.tv-hint{display:none}}
+
+/* ---- install banner: the first thing you see when the link opens ---- */
+.install-bar{display:flex;align-items:center;gap:12px;padding:13px 14px;
+  background:linear-gradient(115deg,#0A7A5B 0%,#0FA47C 32%,#2DD4BF 62%,#2563EB 100%);
+  color:#fff;border-bottom:1px solid rgba(255,255,255,.28);
+  box-shadow:0 12px 26px -18px rgba(11,42,33,.8)}
+.install-bar[hidden]{display:none}
+.install-bar .ib-ic{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;flex:0 0 auto;
+  background:rgba(255,255,255,.22)}
+.install-bar .ib-ic svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:2.1}
+.install-bar .ib-txt{flex:1;min-width:0;line-height:1.3}
+.install-bar .ib-txt b{display:block;font-size:1.04rem;font-weight:800;letter-spacing:-.01em;color:#fff}
+.install-bar .ib-txt small{display:block;font-size:.76rem;color:rgba(255,255,255,.94);font-weight:600;margin-top:2px}
+.install-bar .ib-btn{flex:0 0 auto;border:none;cursor:pointer;font-family:inherit;
+  background:#fff;color:#0A7A5B;font-weight:800;font-size:.95rem;padding:12px 18px;border-radius:14px;
+  box-shadow:0 10px 20px -12px rgba(0,0,0,.55);transition:.16s}
+.install-bar .ib-btn:hover{transform:translateY(-1px);background:#FFFDF0;color:#0A6B50}
+.install-bar .ib-x{flex:0 0 auto;border:none;cursor:pointer;background:rgba(255,255,255,.20);color:#fff;
+  width:32px;height:32px;border-radius:10px;font-size:.95rem;font-weight:800;line-height:1}
+.install-bar .ib-x:hover{background:rgba(255,255,255,.32)}
+@media(max-width:520px){
+  .install-bar{flex-wrap:wrap;gap:10px;padding:12px}
+  .install-bar .ib-btn{width:100%;order:3}
+  .install-bar .ib-txt b{font-size:1rem}
+}
+/* small always-available install chip in the top bar */
+.icon-btn.install-mini{background:linear-gradient(135deg,#0FA47C,#2DD4BF);color:#fff;border:none}
+.icon-btn.install-mini svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:2.1}
+
+/* ---- theme picker sheet ---- */
+.theme-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.theme-opt{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:16px;cursor:pointer;
+  border:1.5px solid var(--line-2);background:var(--surface);text-align:start;font-family:inherit;transition:.16s}
+.theme-opt:hover{border-color:var(--accent)}
+.theme-opt.on{border-color:var(--accent-strong);box-shadow:0 0 0 3px rgba(45,212,191,.28)}
+.theme-opt .sw{display:flex;flex:0 0 auto;border-radius:10px;overflow:hidden;border:1px solid rgba(0,0,0,.12)}
+.theme-opt .sw i{display:block;width:11px;height:26px}
+.theme-opt b{font-size:.86rem;color:var(--text);font-weight:800;display:block;line-height:1.2}
+.theme-opt small{font-size:.68rem;color:var(--text-dim);font-weight:600}
+/* install help list */
+.ib-steps{margin:10px 0 0;padding-inline-start:20px;font-size:.87rem;color:var(--text-2);line-height:1.7}
+.ib-steps li{margin-bottom:4px}
+/* keep text readable on every background */
+.tv-card .tv-body b,.tv-card .tv-body small{text-wrap:pretty}
+.notice{font-weight:600}
+
+/* ---- harmonised section tones: greens, teals, blues, gold ---- */
+.tone-health{--tone:#0E9E70;--tone-bg:rgba(14,158,112,.14);--tone-bd:rgba(14,158,112,.45);--tone-grad:linear-gradient(135deg,#0FA47C,#0E9E70)}
+.tone-nutrition{--tone:#14B8A6;--tone-bg:rgba(20,184,166,.14);--tone-bd:rgba(20,184,166,.45);--tone-grad:linear-gradient(135deg,#2DD4BF,#0FA47C)}
+.tone-fitness{--tone:#2563EB;--tone-bg:rgba(37,99,235,.13);--tone-bd:rgba(37,99,235,.42);--tone-grad:linear-gradient(135deg,#38BDF8,#2563EB)}
+.tone-edu{--tone:#0EA5B7;--tone-bg:rgba(14,165,183,.13);--tone-bd:rgba(14,165,183,.42);--tone-grad:linear-gradient(135deg,#22D3EE,#0E7490)}
+.tone-assistant{--tone:#4F46E5;--tone-bg:rgba(79,70,229,.12);--tone-bd:rgba(79,70,229,.40);--tone-grad:linear-gradient(135deg,#6366F1,#2563EB)}
+.tone-report{--tone:#0369A1;--tone-bg:rgba(3,105,161,.12);--tone-bd:rgba(3,105,161,.40);--tone-grad:linear-gradient(135deg,#0EA5E9,#1E40AF)}
+.tone-plans{--tone:#0D9488;--tone-bg:rgba(13,148,136,.13);--tone-bd:rgba(13,148,136,.42);--tone-grad:linear-gradient(135deg,#2DD4BF,#059669)}
+.tone-tools{--tone:#0E7490;--tone-bg:rgba(14,116,144,.12);--tone-bd:rgba(14,116,144,.40);--tone-grad:linear-gradient(135deg,#2DD4BF,#0E7490)}
+.tone-market{--tone:#A16207;--tone-bg:rgba(161,98,7,.13);--tone-bd:rgba(161,98,7,.42);--tone-grad:linear-gradient(135deg,#CA8A04,#0FA47C)}
+[data-theme="sunny"] .tone-tools{--tone:#A16207}
+[data-theme="sunny"] .tone-market{--tone:#854D0E}
+
+/* icon buttons need stroke icons (they carry inline SVGs) */
+.icon-btn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;display:block}
+.icon-btn.avatar svg{stroke:currentColor}
+
+/* hero stat blocks: readable on the light hero */
+.tv-hero .stat{background:rgba(255,255,255,.74);border:1px solid rgba(16,185,129,.20);backdrop-filter:blur(4px)}
+.tv-hero .stat .k{color:var(--text-2)}
+.tv-hero .stat .v{color:var(--text)}
+[data-theme="night"] .tv-hero{background:linear-gradient(140deg,rgba(16,185,129,.22),rgba(45,212,191,.14) 42%,rgba(37,99,235,.22) 78%,rgba(255,255,255,.04))}
+[data-theme="night"] .tv-hero .stat{background:rgba(255,255,255,.09);border-color:rgba(200,220,230,.20)}
+[data-theme="night"] .tv-hero .stat .k,[data-theme="night"] .tv-hero .stat .v{color:var(--text)}
