@@ -1,0 +1,11 @@
+name = "novia-codes"
+main = "novia-codes-worker.js"
+compatibility_date = "2026-12-18"
+
+# KV namespace: novia-codes-kv (Cloudflare → Workers KV)
+[[kv_namespaces]]
+binding = "NOVIA_KV"
+id = "e2d7f55b461348958373e68f367af90c"
+
+# ADMIN_KEY is a Worker secret, set from the dashboard (never in this file):
+#   Workers & Pages → novia-codes → Settings → Variables and Secrets → ADMIN_KEY
