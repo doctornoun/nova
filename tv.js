@@ -207,7 +207,7 @@ const themeName = k => ({
 (function(){
   if(window.NovaRemind) return;
   var s=document.createElement('script');
-  s.src='remind6.js?v=1'; s.defer=true;
+  s.src='remind7.js?v=1'; s.defer=true;
   document.body.appendChild(s);
 })();
 
@@ -224,3 +224,5 @@ const themeName = k => ({
 })();
 
 /* push wiring v6 */
+
+/* privacy v7 */
