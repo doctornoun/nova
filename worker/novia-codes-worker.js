@@ -81,6 +81,7 @@ export default {
         if (request.method === 'GET' && action === 'apps') return await adminListApps(env);
         if (request.method === 'POST' && action === 'apps') return await adminCreateApp(request, env);
         if (request.method === 'GET' && action === 'github/repos') return await adminGithubRepos(env);
+        if (request.method === 'POST' && action === 'sync-apps') return await adminSyncApps(env);
         if (request.method === 'GET' && action === 'settings') return await adminGetSettings(request, env, url);
         if (request.method === 'POST' && action === 'settings') return await adminSetSettings(request, env);
         if (request.method === 'GET' && action === 'codes') return await adminListCodes(request, env, url);
@@ -768,32 +769,146 @@ async function migrateLegacyKeys(env) {
 
 /* --------------------------- github + settings -------------------------- */
 
-/** Her GitHub repos. Uses GITHUB_TOKEN when set (private repos), else the public API. */
-async function adminGithubRepos(env) {
-  const headers = { 'user-agent': 'noon-admin', 'accept': 'application/vnd.github+json' };
-  const user = env.GITHUB_USER || 'doctornoun';
-  let url;
-  if (env.GITHUB_TOKEN) {
-    headers['authorization'] = 'Bearer ' + env.GITHUB_TOKEN;
-    url = 'https://api.github.com/user/repos?per_page=100&sort=updated&affiliation=owner';
-  } else {
-    url = 'https://api.github.com/users/' + user + '/repos?per_page=100&sort=updated';
+/* --------------------- github accounts -> apps ------------------------- */
+
+const APP_NAMES = {
+  nova: 'نوفيا',
+  'nova-wellness': 'نوفا ويلنس',
+  'nova-wellness-omnia': 'نوفا ويلنس أومنيا',
+  balsam: 'بلسم',
+  'bini-wa-baynak': 'بيني وبينك',
+  'noon-studio': 'نون ستوديو',
+  'nova-studio': 'نون ستوديو',
+  hanin: 'حنين',
+  'nour-al-itra': 'نور العترة',
+  basair: 'بصائر',
+  aurora: 'أورورا',
+  'bab-al-hawaij': 'باب الحوائج',
+  mishkat: 'مشكاة',
+  'mishkat-al-arefin': 'مشكاة العارفين',
+  'noon-diary': 'مذكرات نون',
+  noun: 'نون',
+  'nova-clinic': 'نوفا كلينيك',
+  nabra: 'نبرة',
+  'nova-followup': 'متابعة نوفا',
+  hikayati: 'حكايتي',
+  'biology-reviews': 'مراجعات بيولوجي',
+  'be-healthy-clinic-demo': 'بي هيلثي (ديمو)',
+  'daftar-noon': 'دفتر نون',
+  'novia-codes': 'نوفيا'
+};
+
+const APP_ID_MAP = { nova: 'novia' };
+
+function accountsList(env) {
+  const raw = env.GITHUB_USERS || 'doctornoun,befit-habits-eg,nova-wellness';
+  return raw.split(',').map(function (x) { return x.trim(); }).filter(Boolean);
+}
+
+function prettyName(repo) {
+  return APP_NAMES[repo] || repo.replace(/[-_]+/g, ' ').trim();
+}
+
+async function fetchRepos(env) {
+  const out = [];
+  for (const user of accountsList(env)) {
+    let res;
+    try {
+      res = await fetch('https://api.github.com/users/' + user + '/repos?per_page=100&sort=updated', {
+        headers: { 'user-agent': 'noon-admin', 'accept': 'application/vnd.github+json' }
+      });
+    } catch (e) { continue; }
+    if (!res.ok) continue;
+    let list;
+    try { list = await res.json(); } catch (e) { continue; }
+    for (const r of (Array.isArray(list) ? list : [])) {
+      out.push({
+        owner: user,
+        name: r.name,
+        full_name: r.full_name,
+        private: !!r.private,
+        has_pages: !!r.has_pages,
+        description: r.description || '',
+        updated_at: r.updated_at,
+        url: 'https://' + user + '.github.io/' + r.name + '/'
+      });
+    }
   }
-  const res = await fetch(url, { headers: headers });
-  if (!res.ok) return fail('github_error', 'GitHub رد ' + res.status, 502);
-  const list = await res.json();
-  const repos = (Array.isArray(list) ? list : []).map(function (r) {
-    const owner = (r.full_name || '').split('/')[0] || user;
-    return {
-      name: r.name,
-      full_name: r.full_name,
-      private: !!r.private,
-      description: r.description || '',
-      updated_at: r.updated_at,
-      url: 'https://' + owner + '.github.io/' + r.name + '/'
+  return out;
+}
+
+async function allAppMetas(env) {
+  const names = await listKeys(env, 'app:');
+  const metas = [];
+  for (const name of names) {
+    if (!/:meta$/.test(name)) continue;
+    const m = await getJSON(env, name);
+    if (m && m.id) metas.push(m);
+  }
+  return metas;
+}
+
+/** Her GitHub repos (all her accounts). */
+async function adminGithubRepos(env) {
+  const repos = await fetchRepos(env);
+  if (!repos.length) return fail('github_error', 'مش عارفة أجيب الرييوز من جيتهاب', 502);
+  return ok({ repos: repos, accounts: accountsList(env) });
+}
+
+/**
+ * Sync: every repo with GitHub Pages becomes an app, once.
+ * Duplicates across accounts keep the first account's copy.
+ */
+async function adminSyncApps(env) {
+  const repos = await fetchRepos(env);
+  if (!repos.length) return fail('github_error', 'مش عارفة أجيب الرييوز من جيتهاب', 502);
+
+  const metas = await allAppMetas(env);
+  const byId = {};
+  const byRepo = {};
+  for (const m of metas) {
+    byId[m.id] = m;
+    if (m.repo) byRepo[m.repo] = m;
+  }
+
+  const seenNames = {};
+  const created = [];
+  let linked = 0;
+
+  for (const r of repos) {
+    if (!r.has_pages) continue;
+    if (seenNames[r.name]) continue;   // same repo name in another account
+    seenNames[r.name] = true;
+
+    const id = APP_ID_MAP[r.name] || appSlug(r.name);
+    if (byRepo[r.full_name]) continue;
+    if (byId[id]) {
+      if (!byId[id].repo) {
+        byId[id].repo = r.full_name;
+        byId[id].url = r.url;
+        await putJSON(env, kMeta(id), byId[id]);
+        linked++;
+      }
+      continue;
+    }
+
+    const meta = {
+      id: id,
+      name: prettyName(r.name),
+      repo: r.full_name,
+      url: r.url,
+      createdAt: new Date().toISOString(),
+      auto: true
     };
-  });
-  return ok({ repos: repos, source: env.GITHUB_TOKEN ? 'token' : 'public' });
+    await putJSON(env, kMeta(id), meta);
+    byId[id] = meta;
+    byRepo[r.full_name] = meta;
+    created.push({ id: id, name: meta.name, url: meta.url });
+  }
+
+  await ensureAppMeta(env, DEFAULT_APP);
+  await addLog(env, { type: 'apps_synced', added: created.length, linked: linked });
+  return ok({ added: created.length, linked: linked, created: created, accounts: accountsList(env) });
 }
 
 /** Per-app settings blob (content control lives here later). */
