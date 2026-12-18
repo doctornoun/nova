@@ -270,3 +270,65 @@ body{
 .nv-rem input,.nv-rem select{flex:0 0 auto;max-width:210px}
 .nv-rem .nv-row label{flex:0 0 auto}
 .nv-rem .nv-opt{flex:1 1 100%}
+
+
+/* =====================================================================
+   LIGHT-THEME HERO (Dec 18, 2026): home hero follows the theme.
+   Sky/sand/rose/light get a light surface with dark text instead of the
+   fixed dark emerald overlay.
+   ===================================================================== */
+[data-theme="sky"] .tv-hero,
+[data-theme="sand"] .tv-hero,
+[data-theme="rose"] .tv-hero,
+[data-theme="light"] .tv-hero{
+  background-image:linear-gradient(150deg,rgba(255,255,255,.94),rgba(226,240,255,.90) 45%,rgba(198,226,255,.80)),url(cov-hero.jpg);
+  color:#0E2A44;
+  border-color:rgba(201,162,39,.42);
+  box-shadow:0 24px 52px -30px rgba(23,57,92,.45)}
+[data-theme="sky"] .tv-hero::after,
+[data-theme="sand"] .tv-hero::after,
+[data-theme="rose"] .tv-hero::after,
+[data-theme="light"] .tv-hero::after{
+  background:radial-gradient(circle,rgba(201,162,39,.22),transparent 70%)}
+[data-theme="sky"] .tv-hero h1,[data-theme="sky"] .tv-hero h2,[data-theme="sky"] .tv-hero h3,[data-theme="sky"] .tv-hero b,
+[data-theme="sand"] .tv-hero h1,[data-theme="sand"] .tv-hero h2,[data-theme="sand"] .tv-hero h3,[data-theme="sand"] .tv-hero b,
+[data-theme="rose"] .tv-hero h1,[data-theme="rose"] .tv-hero h2,[data-theme="rose"] .tv-hero h3,[data-theme="rose"] .tv-hero b,
+[data-theme="light"] .tv-hero h1,[data-theme="light"] .tv-hero h2,[data-theme="light"] .tv-hero h3,[data-theme="light"] .tv-hero b{
+  color:#0E2A44}
+[data-theme="sky"] .tv-hero .small,
+[data-theme="sand"] .tv-hero .small,
+[data-theme="rose"] .tv-hero .small,
+[data-theme="light"] .tv-hero .small{color:#3C5C77}
+[data-theme="sky"] .tv-hero .stat,
+[data-theme="sand"] .tv-hero .stat,
+[data-theme="rose"] .tv-hero .stat,
+[data-theme="light"] .tv-hero .stat{
+  background:rgba(255,255,255,.78);border:1px solid rgba(23,57,92,.14);
+  box-shadow:0 10px 24px -18px rgba(23,57,92,.5)}
+[data-theme="sky"] .tv-hero .stat .k,
+[data-theme="sand"] .tv-hero .stat .k,
+[data-theme="rose"] .tv-hero .stat .k,
+[data-theme="light"] .tv-hero .stat .k{color:#2C4E6B}
+[data-theme="sky"] .tv-hero .stat .v,
+[data-theme="sand"] .tv-hero .stat .v,
+[data-theme="rose"] .tv-hero .stat .v,
+[data-theme="light"] .tv-hero .stat .v{color:#0E2A44}
+[data-theme="sky"] .tv-hero .btn,
+[data-theme="sand"] .tv-hero .btn,
+[data-theme="rose"] .tv-hero .btn,
+[data-theme="light"] .tv-hero .btn{
+  background:#FFFFFF;border-color:rgba(23,57,92,.18);color:#17395C}
+[data-theme="sky"] .tv-hero .btn.primary,
+[data-theme="sand"] .tv-hero .btn.primary,
+[data-theme="rose"] .tv-hero .btn.primary,
+[data-theme="light"] .tv-hero .btn.primary{
+  background:linear-gradient(135deg,#F3DFA0,#C9A227);color:#1A1305;border:none}
+[data-theme="sky"] .tv-hero .ring,
+[data-theme="sand"] .tv-hero .ring,
+[data-theme="rose"] .tv-hero .ring,
+[data-theme="light"] .tv-hero .ring{
+  background:conic-gradient(var(--gold,#C9A227) calc(var(--p)*1%), rgba(23,57,92,.14) 0)}
+[data-theme="sky"] .tv-hero .ring div,
+[data-theme="sand"] .tv-hero .ring div,
+[data-theme="rose"] .tv-hero .ring div,
+[data-theme="light"] .tv-hero .ring div{background:#FFFFFF;color:#0E2A44}
