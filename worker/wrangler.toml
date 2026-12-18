@@ -1,5 +1,5 @@
 name = "novia-codes"
-main = "novia-worker4.js"
+main = "novia-worker5.js"
 compatibility_date = "2026-12-18"
 
 # KV namespace: novia-codes-kv (Cloudflare → Workers KV)
