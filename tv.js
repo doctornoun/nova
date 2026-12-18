@@ -1,4 +1,4 @@
-/* NOVA — TV skin extras: install banner, theme sheet, remote-style grid navigation */
+remind3.js/* NOVA — TV skin extras: install banner, theme sheet, remote-style grid navigation */
 (function(){
  const THEMES = [
  ['sky', ['#2E7BE6','#8EC5FF','#FFFFFF']],
