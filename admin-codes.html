@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>نوفيا — لوحة أكواد الاشتراك</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#04140F">
+<style>
+  :root{
+    --bg:#04140F; --bg2:#062018; --card:rgba(255,255,255,.055); --card2:rgba(255,255,255,.10);
+    --line:rgba(212,175,55,.22); --line2:rgba(212,175,55,.38);
+    --text:#fff; --dim:#A9C6B8; --accent:#10B981; --accent2:#34D399; --gold:#E9C46A;
+    --ok:#37D399; --warn:#F4B860; --bad:#F26D6D;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; font-family:"Segoe UI",Tahoma,Arial,sans-serif; color:var(--text);
+    background:
+      radial-gradient(1000px 500px at 80% -10%, rgba(16,185,129,.18), transparent 60%),
+      radial-gradient(800px 400px at 10% 110%, rgba(233,196,106,.12), transparent 60%),
+      var(--bg);
+    min-height:100vh; padding:18px 14px 60px;
+  }
+  .wrap{max-width:1020px;margin:0 auto}
+  header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:10px}
+  .logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#0B6B4F,#10B981 60%,#34D399);
+    display:grid;place-items:center;box-shadow:0 6px 20px rgba(16,185,129,.35)}
+  .logo svg{width:24px;height:24px}
+  h1{font-size:1.15rem;margin:0;letter-spacing:.2px}
+  .sub{font-size:.78rem;color:var(--dim);margin-top:2px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;backdrop-filter:blur(8px);margin-bottom:14px}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .grow{flex:1 1 auto}
+  label{display:block;font-size:.78rem;color:var(--dim);margin:0 0 6px}
+  input,select{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line2);
+    background:rgba(0,0,0,.28);color:#fff;font-size:.95rem;font-family:inherit}
+  input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(16,185,129,.18)}
+  .field{flex:1 1 200px;min-width:150px}
+  button{font-family:inherit;font-size:.9rem;font-weight:700;border-radius:12px;border:1px solid transparent;padding:11px 16px;cursor:pointer;transition:.15s}
+  .btn-primary{background:linear-gradient(135deg,#0B6B4F,#10B981 70%,#34D399);color:#04231F;box-shadow:0 8px 22px rgba(16,185,129,.28)}
+  .btn-primary:hover{filter:brightness(1.07)}
+  .btn-gold{background:linear-gradient(135deg,#C9A227,#E9C46A);color:#1A1305}
+  .btn-ghost{background:rgba(255,255,255,.06);color:#fff;border-color:var(--line2)}
+  .btn-ghost:hover{background:rgba(255,255,255,.12)}
+  .btn-sm{padding:7px 11px;font-size:.78rem;border-radius:10px}
+  .btn-danger{background:rgba(242,109,109,.14);color:#FFB4B4;border-color:rgba(242,109,109,.4)}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:14px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+  .stat b{display:block;font-size:1.5rem;line-height:1.2}
+  .stat span{font-size:.74rem;color:var(--dim)}
+  .code-card{background:linear-gradient(135deg,rgba(16,185,129,.16),rgba(233,196,106,.12));border:1px solid var(--line2);
+    border-radius:16px;padding:14px;margin-top:12px;display:none}
+  .code-card.on{display:block}
+  .code-val{font-size:1.6rem;font-weight:800;letter-spacing:2px;color:var(--gold);direction:ltr;text-align:center;margin:8px 0}
+  .item{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px 14px;margin-bottom:10px}
+  .item .top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap}
+  .name{font-weight:800;font-size:.98rem}
+  .meta{font-size:.76rem;color:var(--dim);margin-top:4px;line-height:1.7}
+  .chip{font-size:.72rem;padding:4px 10px;border-radius:999px;font-weight:700;white-space:nowrap}
+  .chip.unused{background:rgba(244,184,96,.15);color:var(--warn);border:1px solid rgba(244,184,96,.35)}
+  .chip.active{background:rgba(55,211,153,.15);color:var(--ok);border:1px solid rgba(55,211,153,.35)}
+  .chip.revoked{background:rgba(242,109,109,.14);color:#FFB4B4;border:1px solid rgba(242,109,109,.35)}
+  .code-line{font-family:ui-monospace,Consolas,monospace;font-weight:800;color:var(--gold);direction:ltr;display:inline-block;font-size:1rem;letter-spacing:1px}
+  .actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+  .muted{color:var(--dim);font-size:.8rem}
+  .toast{position:fixed;inset-inline:0;bottom:18px;margin:auto;width:max-content;max-width:92%;padding:11px 18px;border-radius:12px;
+    background:#0B2E23;border:1px solid var(--line2);color:#fff;font-size:.85rem;opacity:0;transform:translateY(12px);transition:.25s;pointer-events:none;z-index:50}
+  .toast.on{opacity:1;transform:none}
+  .empty{text-align:center;color:var(--dim);padding:26px 10px;font-size:.85rem}
+  .err{color:#FFB4B4;font-size:.82rem;margin-top:8px}
+  .hint{font-size:.74rem;color:var(--dim);margin-top:8px;line-height:1.7}
+  a.wa{display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+  @media(max-width:560px){ h1{font-size:1rem} .code-val{font-size:1.3rem} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="logo">
+        <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M8 58h14l8-18 10 34 8-16h12" fill="none" stroke="#04231F" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M60 54c14-2 22-12 22-24-13 1-22 10-22 24z" fill="#04231F"/></svg>
+      </div>
+      <div>
+        <h1>نوفيا — لوحة أكواد الاشتراك</h1>
+        <div class="sub">أكواد التفعيل بتاعة التطبيق · خاصة بصاحبة التطبيق</div>
+      </div>
+    </div>
+    <div class="row" id="headActions" style="display:none">
+      <button class="btn-ghost btn-sm" id="refreshBtn">تحديث</button>
+      <button class="btn-ghost btn-sm" id="logoutBtn">خروج</button>
+    </div>
+  </header>
+
+  <!-- login -->
+  <div class="card" id="loginCard">
+    <label for="adminKey">كود الإدارة</label>
+    <div class="row">
+      <div class="field"><input id="adminKey" type="password" inputmode="text" autocomplete="current-password" placeholder="••••••••"></div>
+      <button class="btn-primary" id="loginBtn">دخول</button>
+    </div>
+    <div class="err" id="loginErr" style="display:none"></div>
+    <div class="hint">الكود ده ليكي انتي بس. مفيش أي زرار إدارة ظاهر لحد تاني في التطبيق.</div>
+  </div>
+
+  <!-- panel -->
+  <div id="panel" style="display:none">
+    <div class="stats">
+      <div class="stat"><b id="stTotal">0</b><span>كل الأكواد</span></div>
+      <div class="stat"><b id="stActive" style="color:var(--ok)">0</b><span>مفعّلة</span></div>
+      <div class="stat"><b id="stUnused" style="color:var(--warn)">0</b><span>لسه ما اتنشطتش</span></div>
+      <div class="stat"><b id="stRevoked" style="color:#FFB4B4">0</b><span>ملغية</span></div>
+      <div class="stat"><b id="stTrials">0</b><span>تجارب ٤٨ ساعة</span></div>
+    </div>
+
+    <div class="card">
+      <div class="row" style="margin-bottom:4px"><b>كود جديد</b></div>
+      <div class="row" style="margin-top:10px">
+        <div class="field"><label for="cName">اسم العميلة</label><input id="cName" placeholder="مثال: منى أحمد"></div>
+        <div class="field"><label for="cPhone">رقم التليفون</label><input id="cPhone" inputmode="tel" placeholder="01060713242"></div>
+        <div class="field"><label for="cNote">ملاحظة (اختياري)</label><input id="cNote" placeholder="متابعة شهر · مدفوع فودافون كاش"></div>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <button class="btn-primary" id="createBtn">اعملي كود</button>
+        <span class="muted" id="createMsg"></span>
+      </div>
+      <div class="code-card" id="newCodeCard">
+        <div class="muted" style="text-align:center">كود <span id="newCodeName"></span></div>
+        <div class="code-val" id="newCodeVal">—</div>
+        <div class="row" style="justify-content:center">
+          <button class="btn-gold btn-sm" id="copyNewBtn">نسخ الكود</button>
+          <a class="btn-ghost btn-sm wa" id="waNewBtn" target="_blank" rel="noopener">ابعتيها واتساب</a>
+        </div>
+        <div class="hint" style="text-align:center">الكود بيتقفل على أول موبايل يفعّله. لو غيّرت موبايلها، اضغطي «فك الربط».</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row">
+        <div class="field" style="flex:2 1 240px"><label for="search">بحث</label><input id="search" placeholder="اسم، تليفون، أو كود"></div>
+        <div class="field" style="flex:1 1 140px"><label for="filter">الحالة</label>
+          <select id="filter">
+            <option value="all">الكل</option>
+            <option value="active">مفعّلة</option>
+            <option value="unused">لسه ما اتنشطتش</option>
+            <option value="revoked">ملغية</option>
+          </select>
+        </div>
+      </div>
+      <div id="list" style="margin-top:14px"></div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  // عنوان السيرفر (Worker) — لو اتغير، غيّري السطر ده بس
+  var API = 'https://novia-codes.omniasoliman086.workers.dev';
+  var qs = new URLSearchParams(location.search);
+  if (qs.get('api')) API = qs.get('api').replace(/\/+$/,'');
+
+  var KEY_STORE = 'novia.admin.key';
+  var state = { key:'', codes:[], stats:{}, trials:0 };
+
+  var $ = function(id){ return document.getElementById(id); };
+  function toast(msg){
+    var t = $('toast'); t.textContent = msg; t.classList.add('on');
+    clearTimeout(t._h); t._h = setTimeout(function(){ t.classList.remove('on'); }, 2600);
+  }
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function api(path, opts){
+    opts = opts || {};
+    var headers = { 'content-type':'application/json' };
+    if (state.key) headers['x-admin-key'] = state.key;
+    return fetch(API + path, {
+      method: opts.method || 'POST',
+      headers: headers,
+      body: opts.body ? JSON.stringify(opts.body) : undefined
+    }).then(function(r){ return r.json().catch(function(){ return {ok:false,error:'bad_json'}; }); });
+  }
+  function fmtDate(iso){
+    if (!iso) return '—';
+    var d = new Date(iso);
+    if (isNaN(d)) return '—';
+    try{
+      return d.toLocaleString('ar-EG', { day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit' });
+    }catch(e){ return d.toISOString().slice(0,16).replace('T',' '); }
+  }
+  function waPhone(p){
+    var digits = String(p||'').replace(/[^0-9]/g,'');
+    if (digits.indexOf('00') === 0) digits = digits.slice(2);
+    if (digits.indexOf('0') === 0) digits = '20' + digits.slice(1);
+    if (digits.length === 10 && digits.indexOf('1') === 0) digits = '20' + digits;
+    return digits;
+  }
+  function copy(text, label){
+    var done = function(){ toast(label || 'اتنسخ'); };
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, function(){ fallbackCopy(text, done); });
+    } else { fallbackCopy(text, done); }
+  }
+  function fallbackCopy(text, done){
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.style.position='fixed'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); done(); } catch(e){ toast('انسخي الكود بنفسك'); }
+    document.body.removeChild(ta);
+  }
+
+  /* ---------------- login ---------------- */
+  function showPanel(){
+    $('loginCard').style.display = 'none';
+    $('panel').style.display = 'block';
+    $('headActions').style.display = 'flex';
+    load();
+  }
+  function showLogin(){
+    $('loginCard').style.display = 'block';
+    $('panel').style.display = 'none';
+    $('headActions').style.display = 'none';
+  }
+
+  $('loginBtn').onclick = function(){
+    var k = $('adminKey').value.trim();
+    if (!k) return;
+    state.key = k;
+    $('loginErr').style.display = 'none';
+    api('/api/admin/ping', { body:{} }).then(function(r){
+      if (r && r.ok) {
+        try { localStorage.setItem(KEY_STORE, k); } catch(e){}
+        showPanel();
+      } else {
+        state.key = '';
+        $('loginErr').textContent = (r && r.error === 'unauthorized') ? 'كود الإدارة غلط' : 'مش عارفة أدخل دلوقتي — جرّبي تاني';
+        $('loginErr').style.display = 'block';
+      }
+    }).catch(function(){
+      state.key = '';
+      $('loginErr').textContent = 'مفيش اتصال بالسيرفر';
+      $('loginErr').style.display = 'block';
+    });
+  };
+  $('adminKey').addEventListener('keydown', function(e){ if (e.key === 'Enter') $('loginBtn').click(); });
+  $('logoutBtn').onclick = function(){
+    state.key = '';
+    try { localStorage.removeItem(KEY_STORE); } catch(e){}
+    showLogin();
+  };
+  $('refreshBtn').onclick = function(){ load(true); };
+
+  /* ---------------- data ---------------- */
+  function load(manual){
+    api('/api/admin/codes', { method:'GET' }).then(function(r){
+      if (!r || !r.ok) {
+        if (r && r.error === 'unauthorized') { showLogin(); toast('كود الإدارة غلط'); }
+        else if (manual) toast('مش عارفة أجيب الأكواد');
+        return;
+      }
+      state.codes = r.codes || [];
+      state.stats = r.stats || {};
+      state.trials = r.trials || 0;
+      render();
+      if (manual) toast('اتحدّث');
+    }).catch(function(){ if (manual) toast('مفيش اتصال بالسيرفر'); });
+  }
+
+  function render(){
+    var s = state.stats || {};
+    $('stTotal').textContent = s.total || 0;
+    $('stActive').textContent = s.active || 0;
+    $('stUnused').textContent = s.unused || 0;
+    $('stRevoked').textContent = s.revoked || 0;
+    $('stTrials').textContent = state.trials || 0;
+
+    var q = ($('search').value || '').trim().toLowerCase();
+    var f = $('filter').value;
+    var rows = state.codes.filter(function(c){
+      if (f !== 'all' && (c.status || 'unused') !== f) return false;
+      if (!q) return true;
+      return (c.name||'').toLowerCase().indexOf(q) >= 0 ||
+             (c.phone||'').indexOf(q) >= 0 ||
+             (c.code||'').toLowerCase().indexOf(q) >= 0;
+    });
+
+    if (!rows.length) {
+      $('list').innerHTML = '<div class="empty">مفيش أكواد هنا لسه — اعملي أول كود من فوق.</div>';
+      return;
+    }
+
+    $('list').innerHTML = rows.map(function(c){
+      var st = c.status || 'unused';
+      var chip = st === 'active' ? '<span class="chip active">مفعّل</span>'
+               : st === 'revoked' ? '<span class="chip revoked">ملغي</span>'
+               : '<span class="chip unused">لسه ما اتنشطش</span>';
+      var device = c.deviceId ? ('<div>الجهاز: ' + esc(c.deviceLabel || 'موبايل') + ' · ' + esc(String(c.deviceId).slice(0,10)) + '…</div>') : '';
+      var wa = waPhone(c.phone);
+      var msg = 'أهلاً ' + (c.name||'') + '، ده كودك في تطبيق نوفيا: ' + c.code + ' — افتحي التطبيق، اختاري «عميلة / مريضة»، واكتبي الكود. الكود ليكي لوحدك وبيتفعّل على موبايل واحد بس.';
+      return '<div class="item" data-code="' + esc(c.code) + '">' +
+        '<div class="top"><div class="grow">' +
+          '<div class="name">' + esc(c.name || 'بدون اسم') + ' <span class="code-line" style="margin-inline-start:8px">' + esc(c.code) + '</span></div>' +
+          '<div class="meta">' +
+            '<div>تليفون: <span dir="ltr">' + esc(c.phone || '—') + '</span></div>' +
+            '<div>اتعمل: ' + fmtDate(c.createdAt) + '</div>' +
+            (c.activatedAt ? '<div>اتفعّل: ' + fmtDate(c.activatedAt) + '</div>' : '') +
+            device +
+            (c.note ? '<div>ملاحظة: ' + esc(c.note) + '</div>' : '') +
+          '</div>' +
+        '</div>' + chip + '</div>' +
+        '<div class="actions">' +
+          '<button class="btn-ghost btn-sm" data-act="copy">نسخ</button>' +
+          (wa ? '<a class="btn-ghost btn-sm wa" target="_blank" rel="noopener" href="https://wa.me/' + wa + '?text=' + encodeURIComponent(msg) + '">واتساب</a>' : '') +
+          (st !== 'revoked' ? '<button class="btn-danger btn-sm" data-act="revoke">إلغاء</button>' : '<button class="btn-ghost btn-sm" data-act="restore">رجّع الكود</button>') +
+          (c.deviceId ? '<button class="btn-ghost btn-sm" data-act="unbind">فك الربط</button>' : '') +
+          '<button class="btn-ghost btn-sm" data-act="delete">حذف</button>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  $('search').addEventListener('input', render);
+  $('filter').addEventListener('change', render);
+
+  $('list').addEventListener('click', function(e){
+    var btn = e.target.closest('button[data-act]');
+    if (!btn) return;
+    var item = btn.closest('.item');
+    var code = item.getAttribute('data-code');
+    var act = btn.getAttribute('data-act');
+    var rec = state.codes.filter(function(c){ return c.code === code; })[0] || {};
+
+    if (act === 'copy') return copy(code, 'اتنسخ الكود');
+    if (act === 'revoke') {
+      if (!confirm('تلغي كود ' + code + '؟ العميلة مش هتقدر تدخل بعده.')) return;
+      api('/api/admin/revoke', { body:{ code: code } }).then(function(r){
+        if (r && r.ok) { toast('الكود اتلغى'); load(); } else toast('معرفتش ألغي الكود');
+      });
+      return;
+    }
+    if (act === 'restore') {
+      api('/api/admin/unbind', { body:{ code: code } }).then(function(r){
+        if (r && r.ok) { toast('الكود رجع متاح'); load(); } else toast('معرفتش أرجّع الكود');
+      });
+      return;
+    }
+    if (act === 'unbind') {
+      if (!confirm('تفكي الكود من الجهاز؟ هتقدر تفعّله على موبايل تاني.')) return;
+      api('/api/admin/unbind', { body:{ code: code } }).then(function(r){
+        if (r && r.ok) { toast('اتفك من الجهاز'); load(); } else toast('معرفتش أفك الربط');
+      });
+      return;
+    }
+    if (act === 'delete') {
+      if (!confirm('تحذفي الكود ' + code + ' نهائي؟')) return;
+      api('/api/admin/delete', { body:{ code: code } }).then(function(r){
+        if (r && r.ok) { toast('اتحذف'); load(); } else toast('معرفتش أحذف');
+      });
+      return;
+    }
+  });
+
+  /* ---------------- create ---------------- */
+  $('createBtn').onclick = function(){
+    var name = $('cName').value.trim();
+    var phone = $('cPhone').value.trim();
+    var note = $('cNote').value.trim();
+    $('createMsg').textContent = '';
+    if (!name) { $('createMsg').textContent = 'اكتبي اسم العميلة'; return; }
+    if (phone.replace(/[^0-9]/g,'').length < 8) { $('createMsg').textContent = 'رقم التليفون ناقص'; return; }
+    $('createBtn').disabled = true;
+    api('/api/admin/codes', { body:{ name:name, phone:phone, note:note } }).then(function(r){
+      $('createBtn').disabled = false;
+      if (!r || !r.ok) {
+        $('createMsg').textContent = (r && r.message) ? r.message : 'معرفتش أعمل الكود';
+        return;
+      }
+      var c = r.code;
+      $('newCodeName').textContent = c.name;
+      $('newCodeVal').textContent = c.code;
+      $('newCodeCard').classList.add('on');
+      var wa = waPhone(c.phone);
+      var msg = 'أهلاً ' + c.name + '، ده كودك في تطبيق نوفيا: ' + c.code + ' — افتحي التطبيق، اختاري «عميلة / مريضة»، واكتبي الكود. الكود ليكي لوحدك وبيتفعّل على موبايل واحد بس.';
+      $('waNewBtn').href = wa ? ('https://wa.me/' + wa + '?text=' + encodeURIComponent(msg)) : '#';
+      $('copyNewBtn').onclick = function(){ copy(c.code, 'اتنسخ الكود'); };
+      $('cName').value = ''; $('cPhone').value = ''; $('cNote').value = '';
+      toast('الكود اتعمل');
+      load();
+    }).catch(function(){
+      $('createBtn').disabled = false;
+      $('createMsg').textContent = 'مفيش اتصال بالسيرفر';
+    });
+  };
+
+  /* ---------------- boot ---------------- */
+  var saved = '';
+  try { saved = localStorage.getItem(KEY_STORE) || ''; } catch(e){}
+  if (saved) {
+    state.key = saved;
+    api('/api/admin/ping', { body:{} }).then(function(r){
+      if (r && r.ok) showPanel(); else { state.key = ''; showLogin(); }
+    }).catch(function(){ state.key = ''; showLogin(); });
+  } else {
+    showLogin();
+  }
+})();
+</script>
+</body>
+</html>
