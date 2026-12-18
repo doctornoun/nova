@@ -332,3 +332,59 @@ body{
 [data-theme="sand"] .tv-hero .ring div,
 [data-theme="rose"] .tv-hero .ring div,
 [data-theme="light"] .tv-hero .ring div{background:#FFFFFF;color:#0E2A44}
+
+
+/* ---- light themes: stronger hero surface + readable stat cards + light install bar ---- */
+[data-theme="sky"] .tv-hero,
+[data-theme="sand"] .tv-hero,
+[data-theme="rose"] .tv-hero,
+[data-theme="light"] .tv-hero{
+  background-image:linear-gradient(150deg,rgba(255,255,255,.97),rgba(232,244,255,.95) 45%,rgba(206,231,255,.92)),url(cov-hero.jpg)!important;
+  border-color:rgba(201,162,39,.40)!important}
+[data-theme="sky"] .tv-hero .stat,
+[data-theme="sand"] .tv-hero .stat,
+[data-theme="rose"] .tv-hero .stat,
+[data-theme="light"] .tv-hero .stat{
+  background:rgba(255,255,255,.90)!important;
+  border:1px solid rgba(23,57,92,.14)!important;
+  box-shadow:0 12px 26px -20px rgba(23,57,92,.55)}
+[data-theme="sky"] .tv-hero .stat .k,
+[data-theme="sand"] .tv-hero .stat .k,
+[data-theme="rose"] .tv-hero .stat .k,
+[data-theme="light"] .tv-hero .stat .k{color:#2C4E6B!important}
+[data-theme="sky"] .tv-hero .stat .v,
+[data-theme="sand"] .tv-hero .stat .v,
+[data-theme="rose"] .tv-hero .stat .v,
+[data-theme="light"] .tv-hero .stat .v{color:#0E2A44!important}
+[data-theme="sky"] .install-bar,
+[data-theme="sand"] .install-bar,
+[data-theme="rose"] .install-bar,
+[data-theme="light"] .install-bar{
+  background:linear-gradient(115deg,#EAF4FF 0%,#D8EBFF 45%,#FFF7E2 100%);
+  border-bottom:1px solid rgba(23,57,92,.12);
+  box-shadow:0 10px 24px -22px rgba(23,57,92,.6)}
+[data-theme="sky"] .install-bar,
+[data-theme="sky"] .install-bar .small,
+[data-theme="sky"] .install-bar span,
+[data-theme="sky"] .install-bar b,
+[data-theme="sand"] .install-bar,
+[data-theme="sand"] .install-bar .small,
+[data-theme="rose"] .install-bar,
+[data-theme="rose"] .install-bar .small,
+[data-theme="light"] .install-bar,
+[data-theme="light"] .install-bar .small{color:#0E2A44}
+[data-theme="sky"] .install-bar .ib-btn,
+[data-theme="sand"] .install-bar .ib-btn,
+[data-theme="rose"] .install-bar .ib-btn,
+[data-theme="light"] .install-bar .ib-btn{
+  background:linear-gradient(135deg,#3E8BEF,#1B5FBF);color:#FFFFFF;border:none;
+  box-shadow:0 10px 22px -14px rgba(27,95,191,.8)}
+[data-theme="sky"] .install-bar .ib-ic,
+[data-theme="sand"] .install-bar .ib-ic,
+[data-theme="rose"] .install-bar .ib-ic,
+[data-theme="light"] .install-bar .ib-ic{
+  background:rgba(27,95,191,.10);border:1px solid rgba(27,95,191,.28)}
+[data-theme="sky"] .install-bar .ib-ic svg,
+[data-theme="sand"] .install-bar .ib-ic svg,
+[data-theme="rose"] .install-bar .ib-ic svg,
+[data-theme="light"] .install-bar .ib-ic svg{stroke:#1B5FBF}
