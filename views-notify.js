@@ -39,10 +39,16 @@
       : perm === 'denied' ? L('الإشعارات مرفوضة من إعدادات المتصفح','Notifications are blocked in the browser settings')
       : L('لسه محتاجة إذن','Permission not given yet');
     return `${pageHead(L('التنبيهات','Reminders'), L('تنبيهات محلية على الجهاز — من غير سيرفر.','Local reminders on your device — no server.'))}
+      <div class="card" style="margin-bottom:12px">
+        <b>${L('إشعارات حقيقية (والتطبيق مقفول)','Real notifications (even when the app is closed)')}</b>
+        <div class="small" style="margin:6px 0 10px">${L('دوسي «شغّلي الإشعارات» مرة واحدة واسمحي بالإذن، وبعد كده التنبيهات توصل على الموبايل حتى لو التطبيق مقفول.','Tap “Turn on notifications” once and allow permission; reminders then reach your phone even when the app is closed.')}</div>
+        <div class="row"><button class="btn primary" data-act="notifPushOn">${L('شغّلي الإشعارات','Turn on notifications')}</button>
+        <button class="btn" data-act="notifPushTest">${L('إشعار تجريبي','Send a test notification')}</button></div>
+      </div>
       <div class="card">
         <div class="row between"><div><b>${L('حالة الإشعارات','Notification status')}</b><div class="small">${status}</div></div>
           ${perm !== 'granted' && supported()? `<button class="btn sm primary" data-act="notifAsk">${L('اسمحي بالإشعارات','Allow')}</button>`:''}</div>
-        <div class="notice warn" style="margin-top:12px">${L('التنبيهات بتشتغل والتطبيق مفتوح (أو في تاب مفتوح). مفيش إشعارات وات بتبان والتطبيق مقفول، لأن ده محتاج سيرفر ودفع. على الآيفون لازم تضيفي التطبيق للشاشة الرئيسية الأول (iOS 16.4 وأحدث).','Reminders fire while the app is open (or in an open tab). There are no push notifications when the app is closed, because that needs a server and money. On iPhone you must add the app to the home screen first (iOS 16.4+).')}</div>
+        <div class="notice warn" style="margin-top:12px">${L('الإشعارات الحقيقية بتيجي بعد ما تدوسي «شغّلي الإشعارات» وتسمحي بالإذن. على الآيفون لازم تضيفي التطبيق للشاشة الرئيسية الأول (iOS 16.4 وأحدث).','Real notifications arrive after you tap “Turn on notifications” and allow permission. On iPhone you must add the app to the home screen first (iOS 16.4+).')}</div>
         <div class="row" style="margin-top:10px"><button class="btn" data-act="notifTest">${L('جرّبي تنبيه دلوقتي','Send a test reminder')}</button></div>
       </div>
 
@@ -96,7 +102,36 @@
       const v = el.type === 'time' ? el.value : +el.value;
       s[k] = v; Nova.save();
     },
-    notifTest(){
+    notifPushSettings(){
+ const rd = (k,d) => { try { return JSON.parse(localStorage.getItem(k)||JSON.stringify(d)); } catch(e){ return d; } };
+ const w = rd('notif.water',{}), m = rd('notif.meds',[]), k = rd('notif.weekly',{}), cal = rd('cal.items',[]);
+ const DI = {sun:0,mon:1,tue:2,wed:3,thu:4,fri:5,sat:6};
+ const hour = v => { const n = parseInt(String(v||'').split(':')[0],10); return isNaN(n)?null:n; };
+ const first = cal.filter(x=>x.type!=='note')[0] || cal[0] || null;
+ const rec = first && first.rec ? first.rec : {mode:'daily'};
+ return {
+ water: { enabled: w.mode!=='off', everyHours: +w.hours||2, from: hour(w.from)===null?8:hour(w.from), to: hour(w.to)===null?22:hour(w.to) },
+ meds: { enabled: (m||[]).length>0, times: (m||[]).map(x=>({ time: x.time||'09:00', name: x.name||'دوا' })) },
+ measure: { enabled: !!k.day, weekday: DI[k.day]!==undefined?DI[k.day]:6, time: k.time||'09:00' },
+ calendar: { enabled: !!first, mode: rec.mode==='every'?'everyN':(rec.mode==='weekly'?'days':'daily'), everyDays: rec.n||1, days: rec.days||[], time: (first&&first.time)||'09:00', title: first?(first.title||'تذكير'):'تذكير', body: first?((first.title||'')+' — '+(first.time||'')):'' }
+ };
+ },
+ notifPushOn(){
+ if (!(window.NoviaPush && NoviaPush.subscribe)) return toast(L('الإشعارات مش مدعومة في المتصفح ده','Notifications are not supported in this browser'));
+ toast(L('بطلب الإذن…','Asking for permission…'));
+ NoviaPush.subscribe(Actions.notifPushSettings()).then(r=>{
+ if (r && r.ok) toast(L('الإشعارات اتفعّلت ✓','Notifications are on ✓'));
+ else if (r && r.permission==='denied') toast(L('الإذن مرفوض — اسمحي بالإشعارات من إعدادات المتصفح','Permission denied — allow notifications in the browser settings'));
+ else toast(L('مقدرتش أفعّل الإشعارات — جرّبي تاني','Could not turn notifications on — try again'));
+ }).catch(()=>toast(L('مفيش اتصال — جرّبي تاني','No connection — try again')));
+ },
+ notifPushTest(){
+ if (!(window.NoviaPush && NoviaPush.test)) return toast(L('الإشعارات مش مدعومة','Notifications are not supported'));
+ NoviaPush.test().then(r=>{
+ toast((r && r.ok) ? L('اتبعت — استني ثانية','Sent — give it a second') : L('الإشعارات لسه مش متفعلة — اضغطي «شغّلي الإشعارات» الأول','Notifications are not on yet — tap “Turn on notifications” first'));
+ }).catch(()=>toast(L('مفيش اتصال','No connection')));
+ },
+ notifTest(){
       const ok = fire(L('تجربة تنبيه','Test reminder'), L('لو شفتي الرسالة دي، التنبيهات شغالة.','If you can see this, reminders work.'), 'test');
       if (!ok){
         if (!supported()) toast(L('المتصفح مش بيدعم الإشعارات','This browser does not support notifications'));
