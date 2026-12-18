@@ -1,39 +1,37 @@
 /**
- * NOVIA — subscription codes API (Cloudflare Worker + KV, free plan)
- * ------------------------------------------------------------------
- * 48-hour free trial per device, then a personal code per client.
- * A code locks to the first device that activates it.
- * Admin panel: https://doctornoun.github.io/nova/admin-codes.html
+ * NOON ADMIN + NOVIA — codes, apps and web push (Cloudflare Worker + KV, free plan)
+ * ------------------------------------------------------------------------------
+ * One worker, many apps. Every app has its own codes, devices and trials:
+ *   app:<appId>:code:<CODE>      code + client + device
+ *   app:<appId>:device:<id>      device -> code
+ *   app:<appId>:trial:<id>       48h trial per device
+ *   app:<appId>:meta             {id, name, createdAt}
  *
- * Bindings:
- *   KV namespace  NOVIA_KV   (binding name: NOVIA_KV)
- *   Secret        ADMIN_KEY  (the owner's secret admin code)
+ * Legacy (pre-multi-app) keys keep working and are migrated to app:novia:*:
+ *   code:<CODE> · device:<id> · trial:<id>
  *
- * Endpoints (JSON):
- *   GET  /                      health
- *   POST /api/trial             {deviceId, deviceLabel?}
- *   POST /api/activate          {code, deviceId, deviceLabel?}
- *   POST /api/check             {deviceId, code?}
- *   POST /api/admin/ping        header x-admin-key
- *   GET  /api/admin/codes       header x-admin-key
- *   POST /api/admin/codes       {name, phone, note?}
- *   POST /api/admin/revoke      {code}
- *   POST /api/admin/unbind      {code}
- *   POST /api/admin/delete      {code}
+ * Client endpoints:
+ *   POST /api/trial | /api/activate | /api/check          (defaults to novia)
+ *   POST /api/<app>/trial | /api/<app>/activate | /api/<app>/check
  *
- * Push (Web Push / VAPID):
- *   GET  /api/push/key          public VAPID key
- *   POST /api/subscribe         {deviceId, subscription, settings}
- *   POST /api/unsubscribe       {deviceId}
- *   POST /api/push/test         {deviceId}  send one test notification now
- *   cron (every 5 min)          sends due reminders (Cairo time)
+ * Admin endpoints (header x-admin-key):
+ *   GET  /api/admin/apps
+ *   POST /api/admin/apps            {name, id?}
+ *   GET  /api/admin/codes?app=<id>
+ *   POST /api/admin/codes           {app, name, phone, note?}
+ *   POST /api/admin/revoke|unbind|delete   {app, code}
+ *   POST /api/admin/ping
+ *
+ * Push: /api/push/key · /api/subscribe · /api/unsubscribe · /api/push/test
+ * Cron: every 5 minutes, Cairo time.
  */
 
 import { sendPush, dueReminders, cairoNow, pruneSent, sanitizeSettings } from './push.js';
 
-const VERSION = 1;
-const TRIAL_MS = 48 * 60 * 60 * 1000;           // 48 hours exactly
-const ALPHA = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ'; // no 0 O 1 I
+const VERSION = 3;
+const TRIAL_MS = 48 * 60 * 60 * 1000;
+const ALPHA = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+const DEFAULT_APP = 'novia';
 const CORS = {
   'access-control-allow-origin': '*',
   'access-control-allow-methods': 'GET,POST,OPTIONS',
@@ -53,10 +51,20 @@ export default {
       if (request.method === 'GET' && (path === '/' || path === '/api')) {
         return ok({ service: 'novia-codes', version: VERSION, now: new Date().toISOString() });
       }
-      if (request.method === 'POST' && path === '/api/trial') return await handleTrial(request, env);
-      if (request.method === 'POST' && path === '/api/activate') return await handleActivate(request, env);
-      if (request.method === 'POST' && path === '/api/check') return await handleCheck(request, env);
 
+      // --- client endpoints: /api/<action> (novia) or /api/<app>/<action> ---
+      const plain = /^\/api\/(trial|activate|check)$/.exec(path);
+      if (plain && request.method === 'POST') {
+        return await clientAction(request, env, DEFAULT_APP, plain[1]);
+      }
+      const scoped = /^\/api\/([a-z0-9-]{2,40})\/(trial|activate|check)$/.exec(path);
+      if (scoped && request.method === 'POST') {
+        const app = scoped[1];
+        if (!(await appExists(env, app))) return fail('app_not_found', 'التطبيق مش موجود', 404);
+        return await clientAction(request, env, app, scoped[2]);
+      }
+
+      // --- push ---
       if (request.method === 'GET' && path === '/api/push/key') {
         return ok({ publicKey: env.VAPID_PUBLIC || '', subject: env.VAPID_SUBJECT || '' });
       }
@@ -64,18 +72,22 @@ export default {
       if (request.method === 'POST' && path === '/api/unsubscribe') return await handleUnsubscribe(request, env);
       if (request.method === 'POST' && path === '/api/push/test') return await handlePushTest(request, env);
 
+      // --- admin ---
       if (path.indexOf('/api/admin/') === 0) {
         const gate = adminGate(request, env);
         if (gate) return gate;
         const action = path.slice('/api/admin/'.length);
         if (request.method === 'POST' && action === 'ping') return ok({ admin: true });
-        if (request.method === 'GET' && action === 'codes') return await adminList(env);
-        if (request.method === 'POST' && action === 'codes') return await adminCreate(request, env);
+        if (request.method === 'GET' && action === 'apps') return await adminListApps(env);
+        if (request.method === 'POST' && action === 'apps') return await adminCreateApp(request, env);
+        if (request.method === 'GET' && action === 'codes') return await adminListCodes(request, env, url);
+        if (request.method === 'POST' && action === 'codes') return await adminCreateCode(request, env);
         if (request.method === 'POST' && action === 'revoke') return await adminRevoke(request, env);
         if (request.method === 'POST' && action === 'unbind') return await adminUnbind(request, env);
         if (request.method === 'POST' && action === 'delete') return await adminDelete(request, env);
         return fail('not_found', 'Unknown admin action', 404);
       }
+
       return fail('not_found', 'Unknown endpoint', 404);
     } catch (err) {
       return fail('server_error', String((err && err.message) || err), 500);
@@ -138,6 +150,10 @@ function normalizePhone(input) {
   return String(input || '').replace(/[^0-9+]/g, '').slice(0, 20);
 }
 
+function appSlug(input) {
+  return String(input || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 40);
+}
+
 async function addLog(env, entry) {
   const at = new Date().toISOString();
   const key = 'log:' + at + ':' + Math.random().toString(36).slice(2, 8);
@@ -168,31 +184,100 @@ function clientIP(request) {
   return request.headers.get('cf-connecting-ip') || '';
 }
 
-/* -------------------------------- trial -------------------------------- */
+/* ------------------------------ app storage ---------------------------- */
 
-async function handleTrial(request, env) {
+const kMeta = (app) => 'app:' + app + ':meta';
+const kCode = (app, code) => 'app:' + app + ':code:' + code;
+const kDevice = (app, deviceId) => 'app:' + app + ':device:' + deviceId;
+const kTrial = (app, deviceId) => 'app:' + app + ':trial:' + deviceId;
+
+async function appExists(env, app) {
+  if (app === DEFAULT_APP) return true;
+  return !!(await getJSON(env, kMeta(app)));
+}
+
+async function ensureAppMeta(env, app) {
+  let meta = await getJSON(env, kMeta(app));
+  if (!meta) {
+    meta = { id: app, name: app === DEFAULT_APP ? 'نوفيا' : app, createdAt: new Date().toISOString() };
+    await putJSON(env, kMeta(app), meta);
+  }
+  return meta;
+}
+
+/** Read a code record, falling back to the legacy key for the default app. */
+async function getCodeRec(env, app, code) {
+  const rec = await getJSON(env, kCode(app, code));
+  if (rec) return rec;
+  if (app === DEFAULT_APP) {
+    const legacy = await getJSON(env, 'code:' + code);
+    if (legacy) {
+      try { await putJSON(env, kCode(app, code), legacy); } catch (e) {}
+      return legacy;
+    }
+  }
+  return null;
+}
+
+async function putCodeRec(env, app, rec) {
+  await putJSON(env, kCode(app, rec.code), rec);
+}
+
+async function getDeviceRec(env, app, deviceId) {
+  const rec = await getJSON(env, kDevice(app, deviceId));
+  if (rec) return rec;
+  if (app === DEFAULT_APP) {
+    const legacy = await getJSON(env, 'device:' + deviceId);
+    if (legacy) {
+      try { await putJSON(env, kDevice(app, deviceId), legacy); } catch (e) {}
+      return legacy;
+    }
+  }
+  return null;
+}
+
+async function getTrialRec(env, app, deviceId) {
+  const rec = await getJSON(env, kTrial(app, deviceId));
+  if (rec) return rec;
+  if (app === DEFAULT_APP) {
+    const legacy = await getJSON(env, 'trial:' + deviceId);
+    if (legacy) {
+      try { await putJSON(env, kTrial(app, deviceId), legacy); } catch (e) {}
+      return legacy;
+    }
+  }
+  return null;
+}
+
+/* --------------------------- client actions ---------------------------- */
+
+async function clientAction(request, env, app, action) {
+  if (action === 'trial') return await handleTrial(request, env, app);
+  if (action === 'activate') return await handleActivate(request, env, app);
+  return await handleCheck(request, env, app);
+}
+
+async function handleTrial(request, env, app) {
   const body = await readBody(request);
   const deviceId = String(body.deviceId || '').trim();
   const deviceLabel = String(body.deviceLabel || '').slice(0, 120);
   if (deviceId.length < 8) return fail('device_required', 'deviceId مطلوب', 400);
 
-  // already licensed on this device?
-  const dev = await getJSON(env, 'device:' + deviceId);
+  const dev = await getDeviceRec(env, app, deviceId);
   if (dev && dev.code) {
-    const c = await getJSON(env, 'code:' + dev.code);
+    const c = await getCodeRec(env, app, dev.code);
     if (c && c.status === 'active') {
       return ok({ licensed: true, code: c.code, name: c.name || '', trial: null });
     }
   }
 
-  let trial = await getJSON(env, 'trial:' + deviceId);
+  let trial = await getTrialRec(env, app, deviceId);
   if (!trial) {
     const ip = clientIP(request);
     let ipCount = 0;
-    if (ip) ipCount = Number((await env.NOVIA_KV.get('trialip:' + ip)) || '0');
-    if (ip && ipCount >= 8) {
-      return ok({ licensed: false, trialBlocked: true, trial: null });
-    }
+    if (ip) ipCount = Number((await env.NOVIA_KV.get('trialip:' + app + ':' + ip)) || '0');
+    if (ip && ipCount >= 8) return ok({ licensed: false, trialBlocked: true, trial: null });
+
     const now = Date.now();
     trial = {
       deviceId: deviceId,
@@ -200,11 +285,11 @@ async function handleTrial(request, env) {
       startedAt: new Date(now).toISOString(),
       endsAt: new Date(now + TRIAL_MS).toISOString()
     };
-    await putJSON(env, 'trial:' + deviceId, trial);
+    await putJSON(env, kTrial(app, deviceId), trial);
     if (ip) {
-      await env.NOVIA_KV.put('trialip:' + ip, String(ipCount + 1), { expirationTtl: 60 * 60 * 24 * 60 });
+      await env.NOVIA_KV.put('trialip:' + app + ':' + ip, String(ipCount + 1), { expirationTtl: 60 * 60 * 24 * 60 });
     }
-    await addLog(env, { type: 'trial_started', deviceId: deviceId, deviceLabel: deviceLabel });
+    await addLog(env, { type: 'trial_started', app: app, deviceId: deviceId, deviceLabel: deviceLabel });
   }
 
   const now = Date.now();
@@ -220,9 +305,7 @@ async function handleTrial(request, env) {
   });
 }
 
-/* ------------------------------ activation ----------------------------- */
-
-async function handleActivate(request, env) {
+async function handleActivate(request, env, app) {
   const body = await readBody(request);
   const code = normalizeCode(body.code);
   const deviceId = String(body.deviceId || '').trim();
@@ -230,11 +313,9 @@ async function handleActivate(request, env) {
   if (!code) return fail('code_required', 'اكتبي الكود', 400);
   if (deviceId.length < 8) return fail('device_required', 'deviceId مطلوب', 400);
 
-  const key = 'code:' + code;
-  const rec = await getJSON(env, key);
+  const rec = await getCodeRec(env, app, code);
   if (!rec) return fail('code_not_found', 'الكود غلط أو مش موجود', 404);
   if (rec.status === 'revoked') return fail('code_revoked', 'الكود ده ملغي', 403);
-
   if (rec.deviceId && rec.deviceId !== deviceId) {
     return fail('code_used', 'الكود ده اتنشط على جهاز تاني', 409);
   }
@@ -246,13 +327,14 @@ async function handleActivate(request, env) {
     rec.status = 'active';
     rec.activatedAt = now;
     rec.lastSeenAt = now;
-    await putJSON(env, key, rec);
-    await putJSON(env, 'device:' + deviceId, { code: rec.code, at: now });
-    await addLog(env, { type: 'code_activated', code: rec.code, name: rec.name || '', deviceLabel: deviceLabel });
+    rec.app = app;
+    await putCodeRec(env, app, rec);
+    await putJSON(env, kDevice(app, deviceId), { code: rec.code, at: now });
+    await addLog(env, { type: 'code_activated', app: app, code: rec.code, name: rec.name || '', deviceLabel: deviceLabel });
   } else {
     rec.lastSeenAt = now;
     if (deviceLabel && !rec.deviceLabel) rec.deviceLabel = deviceLabel;
-    await putJSON(env, key, rec);
+    await putCodeRec(env, app, rec);
   }
 
   return ok({
@@ -264,34 +346,32 @@ async function handleActivate(request, env) {
   });
 }
 
-/* -------------------------------- check -------------------------------- */
-
-async function handleCheck(request, env) {
+async function handleCheck(request, env, app) {
   const body = await readBody(request);
   const deviceId = String(body.deviceId || '').trim();
   let code = normalizeCode(body.code);
   if (deviceId.length < 8) return fail('device_required', 'deviceId مطلوب', 400);
 
   if (!code) {
-    const dev = await getJSON(env, 'device:' + deviceId);
+    const dev = await getDeviceRec(env, app, deviceId);
     if (dev && dev.code) code = dev.code;
   }
 
   let licensed = false;
   let record = null;
   if (code) {
-    const rec = await getJSON(env, 'code:' + code);
+    const rec = await getCodeRec(env, app, code);
     if (rec && rec.status === 'active' && rec.deviceId === deviceId) {
       licensed = true;
       record = { code: rec.code, name: rec.name || '', activatedAt: rec.activatedAt || null };
       if (Date.now() - Date.parse(rec.lastSeenAt || rec.activatedAt || 0) > 12 * 60 * 60 * 1000) {
         rec.lastSeenAt = new Date().toISOString();
-        await putJSON(env, 'code:' + rec.code, rec);
+        await putCodeRec(env, app, rec);
       }
     }
   }
 
-  let trial = await getJSON(env, 'trial:' + deviceId);
+  const trial = await getTrialRec(env, app, deviceId);
   let trialOut = null;
   if (trial) {
     const ends = Date.parse(trial.endsAt);
@@ -308,23 +388,113 @@ async function handleCheck(request, env) {
 
 /* -------------------------------- admin -------------------------------- */
 
-async function allCodes(env) {
+async function listKeys(env, prefix) {
   const out = [];
   let cursor = undefined;
   do {
-    const page = await env.NOVIA_KV.list({ prefix: 'code:', cursor: cursor });
-    for (const k of page.keys) {
-      const v = await getJSON(env, k.name);
-      if (v) out.push(v);
-    }
+    const page = await env.NOVIA_KV.list({ prefix: prefix, cursor: cursor });
+    for (const k of page.keys) out.push(k.name);
     cursor = page.list_complete ? undefined : page.cursor;
   } while (cursor);
+  return out;
+}
+
+async function codesForApp(env, app) {
+  const names = await listKeys(env, 'app:' + app + ':code:');
+  const out = [];
+  for (const name of names) {
+    const v = await getJSON(env, name);
+    if (v) out.push(v);
+  }
+  if (app === DEFAULT_APP) {
+    // legacy codes not migrated yet
+    const legacyNames = await listKeys(env, 'code:');
+    for (const name of legacyNames) {
+      const v = await getJSON(env, name);
+      if (v && v.code && !out.some((x) => x.code === v.code)) out.push(v);
+    }
+  }
   out.sort(function (a, b) { return String(b.createdAt || '').localeCompare(String(a.createdAt || '')); });
   return out;
 }
 
-async function adminCreate(request, env) {
+function statsFor(codes) {
+  const stats = { total: codes.length, unused: 0, active: 0, revoked: 0 };
+  for (const c of codes) {
+    if (c.status === 'active') stats.active++;
+    else if (c.status === 'revoked') stats.revoked++;
+    else stats.unused++;
+  }
+  return stats;
+}
+
+async function adminListApps(env) {
+  await ensureAppMeta(env, DEFAULT_APP);
+  const metaNames = await listKeys(env, 'app:');
+  const ids = {};
+  for (const name of metaNames) {
+    const m = /^app:([a-z0-9-]+):meta$/.exec(name);
+    if (m) ids[m[1]] = true;
+  }
+  ids[DEFAULT_APP] = true;
+
+  const apps = [];
+  for (const id of Object.keys(ids)) {
+    const meta = await ensureAppMeta(env, id);
+    const codes = await codesForApp(env, id);
+    const trials = (await listKeys(env, 'app:' + id + ':trial:')).length;
+    apps.push({ id: id, name: meta.name || id, createdAt: meta.createdAt || null, stats: statsFor(codes), trials: trials });
+  }
+  apps.sort(function (a, b) { return String(a.createdAt || '').localeCompare(String(b.createdAt || '')); });
+  return ok({ apps: apps });
+}
+
+async function adminCreateApp(request, env) {
   const body = await readBody(request);
+  const name = String(body.name || '').trim().slice(0, 60);
+  let id = appSlug(body.id || name);
+  if (!name) return fail('name_required', 'اكتبي اسم التطبيق', 400);
+  if (!id || id.length < 2) id = 'app-' + Math.random().toString(36).slice(2, 8);
+  const existing = await getJSON(env, kMeta(id));
+  if (existing) return fail('app_exists', 'فيه تطبيق بالاسم ده', 409);
+  const meta = { id: id, name: name, createdAt: new Date().toISOString() };
+  await putJSON(env, kMeta(id), meta);
+  await addLog(env, { type: 'app_created', app: id, name: name });
+  return ok({ app: meta });
+}
+
+function appFrom(request, url, body) {
+  const raw = (body && body.app) || (url && url.searchParams.get('app')) || DEFAULT_APP;
+  return appSlug(raw) || DEFAULT_APP;
+}
+
+async function adminListCodes(request, env, url) {
+  const app = appFrom(request, url, null);
+  if (!(await appExists(env, app))) return fail('app_not_found', 'التطبيق مش موجود', 404);
+  const codes = await codesForApp(env, app);
+  const trials = (await listKeys(env, 'app:' + app + ':trial:')).length;
+  let logs = [];
+  try {
+    const names = await listKeys(env, 'log:');
+    for (const name of names.slice(-40).reverse()) {
+      const v = await getJSON(env, name);
+      if (v) logs.push(v);
+    }
+  } catch (e) { /* ignore */ }
+  return ok({
+    app: app,
+    codes: codes,
+    stats: statsFor(codes),
+    trials: trials,
+    logs: logs,
+    serverTime: new Date().toISOString()
+  });
+}
+
+async function adminCreateCode(request, env) {
+  const body = await readBody(request);
+  const app = appFrom(request, null, body);
+  if (!(await appExists(env, app))) return fail('app_not_found', 'التطبيق مش موجود', 404);
   const name = String(body.name || '').trim().slice(0, 80);
   const phone = normalizePhone(body.phone);
   const note = String(body.note || '').trim().slice(0, 200);
@@ -333,13 +503,14 @@ async function adminCreate(request, env) {
 
   let code = randomCode();
   for (let i = 0; i < 5; i++) {
-    const exists = await env.NOVIA_KV.get('code:' + code);
+    const exists = await env.NOVIA_KV.get(kCode(app, code));
     if (!exists) break;
     code = randomCode();
   }
 
   const rec = {
     code: code,
+    app: app,
     name: name,
     phone: phone,
     note: note,
@@ -350,87 +521,62 @@ async function adminCreate(request, env) {
     deviceLabel: '',
     lastSeenAt: null
   };
-  await putJSON(env, 'code:' + code, rec);
-  await addLog(env, { type: 'code_created', code: code, name: name });
-  return ok({ code: rec });
+  await putCodeRec(env, app, rec);
+  await addLog(env, { type: 'code_created', app: app, code: code, name: name });
+  return ok({ code: rec, app: app });
 }
 
-async function adminList(env) {
-  const codes = await allCodes(env);
-  const stats = { total: codes.length, unused: 0, active: 0, revoked: 0 };
-  for (const c of codes) {
-    if (c.status === 'active') stats.active++;
-    else if (c.status === 'revoked') stats.revoked++;
-    else stats.unused++;
-  }
-
-  let trials = 0;
-  try {
-    let cursor = undefined;
-    do {
-      const page = await env.NOVIA_KV.list({ prefix: 'trial:', cursor: cursor });
-      trials += page.keys.length;
-      cursor = page.list_complete ? undefined : page.cursor;
-    } while (cursor);
-  } catch (e) { /* ignore */ }
-
-  let logs = [];
-  try {
-    const page = await env.NOVIA_KV.list({ prefix: 'log:', cursor: undefined });
-    const keys = page.keys.slice(-40).reverse();
-    for (const k of keys) {
-      const v = await getJSON(env, k.name);
-      if (v) logs.push(v);
-    }
-  } catch (e) { /* ignore */ }
-
-  return ok({ codes: codes, stats: stats, trials: trials, logs: logs, serverTime: new Date().toISOString() });
+async function codeForAdmin(request, env) {
+  const body = await readBody(request);
+  const app = appFrom(request, null, body);
+  if (!(await appExists(env, app))) return { error: fail('app_not_found', 'التطبيق مش موجود', 404) };
+  const code = normalizeCode(body.code);
+  const rec = await getCodeRec(env, app, code);
+  if (!rec) return { error: fail('code_not_found', 'الكود مش موجود', 404) };
+  return { app: app, code: code, rec: rec };
 }
 
 async function adminRevoke(request, env) {
-  const body = await readBody(request);
-  const code = normalizeCode(body.code);
-  const rec = await getJSON(env, 'code:' + code);
-  if (!rec) return fail('code_not_found', 'الكود مش موجود', 404);
+  const ctx = await codeForAdmin(request, env);
+  if (ctx.error) return ctx.error;
+  const rec = ctx.rec;
   rec.status = 'revoked';
   rec.revokedAt = new Date().toISOString();
-  await putJSON(env, 'code:' + code, rec);
-  await addLog(env, { type: 'code_revoked', code: rec.code, name: rec.name || '' });
-  return ok({ code: rec });
+  await putCodeRec(env, ctx.app, rec);
+  await addLog(env, { type: 'code_revoked', app: ctx.app, code: rec.code, name: rec.name || '' });
+  return ok({ code: rec, app: ctx.app });
 }
 
 async function adminUnbind(request, env) {
-  const body = await readBody(request);
-  const code = normalizeCode(body.code);
-  const rec = await getJSON(env, 'code:' + code);
-  if (!rec) return fail('code_not_found', 'الكود مش موجود', 404);
+  const ctx = await codeForAdmin(request, env);
+  if (ctx.error) return ctx.error;
+  const rec = ctx.rec;
   const oldDevice = rec.deviceId;
   if (oldDevice) {
-    try { await env.NOVIA_KV.delete('device:' + oldDevice); } catch (e) { /* ignore */ }
+    try { await env.NOVIA_KV.delete(kDevice(ctx.app, oldDevice)); } catch (e) { /* ignore */ }
   }
   rec.deviceId = null;
   rec.deviceLabel = '';
   rec.activatedAt = null;
   rec.lastSeenAt = null;
   if (rec.status !== 'revoked') rec.status = 'unused';
-  await putJSON(env, 'code:' + code, rec);
-  await addLog(env, { type: 'code_unbound', code: rec.code, name: rec.name || '' });
-  return ok({ code: rec });
+  await putCodeRec(env, ctx.app, rec);
+  await addLog(env, { type: 'code_unbound', app: ctx.app, code: rec.code, name: rec.name || '' });
+  return ok({ code: rec, app: ctx.app });
 }
 
 async function adminDelete(request, env) {
-  const body = await readBody(request);
-  const code = normalizeCode(body.code);
-  const rec = await getJSON(env, 'code:' + code);
-  if (!rec) return fail('code_not_found', 'الكود مش موجود', 404);
+  const ctx = await codeForAdmin(request, env);
+  if (ctx.error) return ctx.error;
+  const rec = ctx.rec;
   if (rec.deviceId) {
-    try { await env.NOVIA_KV.delete('device:' + rec.deviceId); } catch (e) { /* ignore */ }
+    try { await env.NOVIA_KV.delete(kDevice(ctx.app, rec.deviceId)); } catch (e) { /* ignore */ }
   }
-  await env.NOVIA_KV.delete('code:' + code);
-  await addLog(env, { type: 'code_deleted', code: code, name: rec.name || '' });
-  return ok({ deleted: true, code: code });
+  await env.NOVIA_KV.delete(kCode(ctx.app, ctx.code));
+  try { await env.NOVIA_KV.delete('code:' + ctx.code); } catch (e) { /* legacy cleanup */ }
+  await addLog(env, { type: 'code_deleted', app: ctx.app, code: ctx.code, name: rec.name || '' });
+  return ok({ deleted: true, code: ctx.code, app: ctx.app });
 }
-
 
 /* -------------------------------- push --------------------------------- */
 
@@ -477,8 +623,8 @@ async function handlePushTest(request, env) {
   const rec = await getJSON(env, 'push:' + deviceId);
   if (!rec) return fail('not_subscribed', 'الجهاز مش مشترك في الإشعارات', 404);
   const res = await sendPush(env, rec.subscription, {
-    title: 'نوفيا — إشعار تجريبي 🔔',
-    body: 'لو وصلك الإشعار ده، يبقى الإشعارات شغالة تمام.',
+    title: 'نوفيا',
+    body: 'وقت تذكيرك',
     tag: 'novia-test',
     url: './'
   }, { ttl: 600, urgency: 'high', topic: 'test' });
@@ -489,20 +635,15 @@ async function handlePushTest(request, env) {
   return ok({ sent: res.ok, status: res.status, detail: res.text || '' });
 }
 
-// نص الإشعار ثابت هنا — مفيش أي نص جاي من العميل
+// النص اللي بيتبعت ثابت هنا — مفيش أي نص جاي من العميل
 const PUSH_TITLE = 'نوفيا';
 const PUSH_BODY = 'وقت تذكيرك';
 
 async function runReminders(env) {
   await purgeLegacyPush(env);
+  await migrateLegacyKeys(env);
   const now = cairoNow();
-  const keys = [];
-  let cursor = undefined;
-  do {
-    const page = await env.NOVIA_KV.list({ prefix: 'push:', cursor: cursor });
-    for (const k of page.keys) keys.push(k.name);
-    cursor = page.list_complete ? undefined : page.cursor;
-  } while (cursor);
+  const keys = await listKeys(env, 'push:');
 
   for (const key of keys) {
     const rec = await getJSON(env, key);
@@ -526,10 +667,7 @@ async function runReminders(env) {
       if (res.ok) { sent[reminder.label] = new Date().toISOString(); changed = true; }
     }
 
-    if (dead) {
-      await env.NOVIA_KV.delete(key);
-      continue;
-    }
+    if (dead) { await env.NOVIA_KV.delete(key); continue; }
     if (changed) {
       rec.lastSent = sent;
       rec.updatedAt = new Date().toISOString();
@@ -546,15 +684,44 @@ async function runReminders(env) {
 async function purgeLegacyPush(env) {
   const done = await env.NOVIA_KV.get('maint:purge-push-v1');
   if (done) return;
-  const names = [];
-  let cursor = undefined;
-  do {
-    const page = await env.NOVIA_KV.list({ prefix: 'push:', cursor: cursor });
-    for (const k of page.keys) names.push(k.name);
-    cursor = page.list_complete ? undefined : page.cursor;
-  } while (cursor);
-  for (const name of names) {
-    await env.NOVIA_KV.delete(name);
-  }
+  const names = await listKeys(env, 'push:');
+  for (const name of names) await env.NOVIA_KV.delete(name);
   await env.NOVIA_KV.put('maint:purge-push-v1', new Date().toISOString());
+}
+
+/**
+ * One-time migration: copy legacy code/device/trial keys to app:novia:*.
+ * Legacy keys stay in place as a safety net.
+ */
+async function migrateLegacyKeys(env) {
+  const done = await env.NOVIA_KV.get('maint:migrate-apps-v1');
+  if (done) return;
+  await ensureAppMeta(env, DEFAULT_APP);
+
+  const codeNames = await listKeys(env, 'code:');
+  for (const name of codeNames) {
+    const rec = await getJSON(env, name);
+    if (rec && rec.code) {
+      rec.app = DEFAULT_APP;
+      await putJSON(env, kCode(DEFAULT_APP, rec.code), rec);
+    }
+  }
+
+  const deviceNames = await listKeys(env, 'device:');
+  for (const name of deviceNames) {
+    const rec = await getJSON(env, name);
+    if (rec && rec.code) {
+      await putJSON(env, kDevice(DEFAULT_APP, name.slice('device:'.length)), rec);
+    }
+  }
+
+  const trialNames = await listKeys(env, 'trial:');
+  for (const name of trialNames) {
+    const rec = await getJSON(env, name);
+    if (rec && rec.endsAt) {
+      await putJSON(env, kTrial(DEFAULT_APP, name.slice('trial:'.length)), rec);
+    }
+  }
+
+  await env.NOVIA_KV.put('maint:migrate-apps-v1', new Date().toISOString());
 }
