@@ -81,7 +81,7 @@ export default {
         if (request.method === 'GET' && action === 'apps') return await adminListApps(env);
         if (request.method === 'POST' && action === 'apps') return await adminCreateApp(request, env);
         if (request.method === 'GET' && action === 'github/repos') return await adminGithubRepos(env);
-        if (request.method === 'POST' && action === 'sync-apps') return await adminSyncApps(env);
+        if (request.method === 'POST' && action === 'sync-apps') return await adminSyncApps(request, env);
         if (request.method === 'GET' && action === 'settings') return await adminGetSettings(request, env, url);
         if (request.method === 'POST' && action === 'settings') return await adminSetSettings(request, env);
         if (request.method === 'GET' && action === 'codes') return await adminListCodes(request, env, url);
@@ -859,8 +859,27 @@ async function adminGithubRepos(env) {
  * Sync: every repo with GitHub Pages becomes an app, once.
  * Duplicates across accounts keep the first account's copy.
  */
-async function adminSyncApps(env) {
-  const repos = await fetchRepos(env);
+async function adminSyncApps(request, env) {
+  const body = await readBody(request);
+  let repos = null;
+  if (Array.isArray(body.repos) && body.repos.length) {
+    // the panel already read GitHub (its own IP); accept a clean, minimal list
+    repos = body.repos
+      .filter(function (r) { return r && r.name && r.has_pages; })
+      .map(function (r) {
+        const name = String(r.name).slice(0, 60);
+        const owner = String(r.owner || '').slice(0, 60) || 'doctornoun';
+        return {
+          owner: owner,
+          name: name,
+          full_name: owner + '/' + name,
+          has_pages: true,
+          url: 'https://' + owner + '.github.io/' + name + '/'
+        };
+      });
+  } else {
+    repos = await fetchRepos(env);
+  }
   if (!repos.length) return fail('github_error', 'مش عارفة أجيب الرييوز من جيتهاب', 502);
 
   const metas = await allAppMetas(env);
