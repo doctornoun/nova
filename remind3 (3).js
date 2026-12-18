@@ -1,6 +1,6 @@
 /* NOVIA — patient reminders + trial/activation (self-contained, no deps) */
 (function(){
-  var TRIAL_DAYS = 3;                 /* ← change the trial length here */
+  var TRIAL_DAYS = 2;                 /* ← change the trial length here */
   var WHATSAPP = '201060713242';
   var K_TRIAL = 'trial.start', K_ACT = 'activation';
   var L = function(ar,en){ try{ return (window.Nova && Nova.state && Nova.state.lang==='en') ? en : ar; }catch(e){ return ar; } };
@@ -208,3 +208,5 @@
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', boot); else boot();
   window.NovaRemind = {water:water, meds:meds, weekly:weekly, trialDaysLeft:trialDaysLeft, activated:activated, TRIAL_DAYS:TRIAL_DAYS};
 })();
+
+/* trial: 48h */
