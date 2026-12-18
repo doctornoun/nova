@@ -80,6 +80,7 @@ export default {
         if (request.method === 'POST' && action === 'ping') return ok({ admin: true });
         if (request.method === 'GET' && action === 'apps') return await adminListApps(env);
         if (request.method === 'POST' && action === 'apps') return await adminCreateApp(request, env);
+        if (request.method === 'POST' && action === 'apps/delete') return await adminDeleteApp(request, env);
         if (request.method === 'GET' && action === 'github/repos') return await adminGithubRepos(env);
         if (request.method === 'POST' && action === 'sync-apps') return await adminSyncApps(request, env);
         if (request.method === 'GET' && action === 'settings') return await adminGetSettings(request, env, url);
@@ -481,8 +482,10 @@ async function adminListApps(env) {
 
 async function adminCreateApp(request, env) {
   const body = await readBody(request);
-  const name = String(body.name || '').trim().slice(0, 60);
-  let id = appSlug(body.id || name);
+  const rawName = String(body.name || '').trim().slice(0, 60);
+  const repoName = rawName;
+  const name = APP_NAMES[repoName] || rawName;
+  let id = APP_ID_MAP[repoName] || appSlug(body.id || repoName);
   if (!name) return fail('name_required', 'اكتبي اسم التطبيق', 400);
   if (!id || id.length < 2) id = 'app-' + Math.random().toString(36).slice(2, 8);
   const existing = await getJSON(env, kMeta(id));
@@ -900,6 +903,11 @@ async function adminSyncApps(request, env) {
     seenNames[r.name] = true;
 
     const id = APP_ID_MAP[r.name] || appSlug(r.name);
+    const nice = APP_NAMES[r.name];
+    if (nice) {
+      const m0 = byRepo[r.full_name] || byId[id];
+      if (m0 && m0.name !== nice) { m0.name = nice; await putJSON(env, kMeta(m0.id), m0); }
+    }
     if (byRepo[r.full_name]) continue;
     if (byId[id]) {
       if (!byId[id].repo) {
@@ -969,4 +977,17 @@ async function adminExtend(request, env) {
   await putCodeRec(env, app, rec);
   await addLog(env, { type: 'code_extended', app: app, code: rec.code, days: days });
   return ok({ code: rec, app: app, addedDays: days });
+}
+
+
+/** Remove an app from the panel (its codes stay in KV). */
+async function adminDeleteApp(request, env) {
+  const body = await readBody(request);
+  const id = appSlug(body.id || '');
+  if (!id) return fail('app_required', 'app مطلوب', 400);
+  if (id === DEFAULT_APP) return fail('app_default', 'التطبيق الأساسي مش بيتحذف', 400);
+  await env.NOVIA_KV.delete(kMeta(id));
+  await env.NOVIA_KV.delete('app:' + id + ':settings');
+  await addLog(env, { type: 'app_deleted', app: id });
+  return ok({ deleted: true, app: id });
 }
