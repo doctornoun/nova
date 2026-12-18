@@ -197,3 +197,12 @@ const themeName = k => ({
  decorate();
  });
 })();
+
+
+/* ---- load the reminders + trial module ---- */
+(function(){
+  if(window.NovaRemind) return;
+  var s=document.createElement('script');
+  s.src='remind2.js'; s.defer=true;
+  document.body.appendChild(s);
+})();
