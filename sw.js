@@ -1,9 +1,10 @@
-const CACHE = 'nova-v27';
+const CACHE = 'nova-v28';
 const FILES = [
  './', './index.html', './manifest.webmanifest',
- './app.css', './i18n.js', './store.js', './pack-foods.js', './pack-gulf.js', './pack-content.js', './pack-conditions.js', './views-book.js', './data.js', './content.js',
+ './app.css', './novia.css', './novia-deep.css',
+ './i18n.js', './store.js', './pack-foods.js', './pack-gulf.js', './pack-content.js', './pack-conditions.js', './views-book.js', './data.js', './content.js',
  './views-health.js', './views-nutrition.js', './views-fitness.js', './views-more.js', './views-market.js',
- './views-owner.js', './views-conditions.js', './views-lock.js', './views-follow.js', './views-tools.js', './views-myplan.js', './views-notify.js', './region.js', './modals.js', './onboarding.js', './app.js', './tv.js',
+ './views-owner3.js', './views-conditions.js', './views-lock2.js', './views-follow.js', './views-tools.js', './views-myplan.js', './views-notify3.js', './region.js', './modals.js', './onboarding4.js', './app3.js', './novia-auth.js', './novia-push.js', './tv.js', './remind7.js', './cal.js',
  './plex-arabic-400.woff2','./plex-arabic-600.woff2','./plex-arabic-700.woff2','./plex-latin-400.woff2','./plex-latin-600.woff2','./plex-latin-700.woff2',
  './icon.svg', './icon-mono.svg', './icon-192.png', './icon-512.png', './og.png'
 ];
@@ -28,4 +29,3 @@ self.addEventListener('fetch', e => {
  }).catch(() => caches.match(e.request).then(hit => hit || caches.match('./index.html')))
  );
 });
-
